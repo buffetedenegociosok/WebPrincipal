@@ -1,0 +1,28 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/sections.css';
+import { site } from '../config/site';
+---
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{site.seo.title}</title>
+  <meta name="description" content={site.seo.description}>
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16161A">
+  <meta property="og:title" content={site.seo.title}>
+  <meta property="og:description" content={site.seo.description}>
+  <meta property="og:locale" content="es_AR">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <script is:inline>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <slot />
+</body>
+</html>

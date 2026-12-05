@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Why from '../components/Why.astro';
+import How from '../components/How.astro';
+import What from '../components/What.astro';
+import End from '../components/End.astro';
+import GridOverlay from '../components/GridOverlay.astro';
+import { site } from '../config/site';
+---
+<Base>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <Header />
+  <main id="contenido">
+    <Hero />
+    <Why />
+    <How />
+    <What />
+  </main>
+  <End />
+  <GridOverlay />
+  <script>import '../scripts/grid'; import '../scripts/dots'; import '../scripts/scene';</script>
+</Base>

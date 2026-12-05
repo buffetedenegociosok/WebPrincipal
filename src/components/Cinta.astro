@@ -1,0 +1,13 @@
+---
+/* Cinta de texto que corre. Cada palabra es un <span> para que cambie de color con el hover.
+   Es decorativa (aria-hidden): el texto se anuncia en el h1 del héroe. */
+import { site } from '../config/site';
+const palabras = `${site.cinta} —`.split(' ');
+---
+<div class="cinta" aria-hidden="true">
+  <div class="cinta-track">
+    {[0, 1].map(() => (
+      <span class="cinta-copy">{palabras.map((p) => <><span class="w">{p}</span>{' '}</>)}</span>
+    ))}
+  </div>
+</div>

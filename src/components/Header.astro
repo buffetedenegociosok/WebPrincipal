@@ -1,0 +1,11 @@
+---
+import { site } from '../config/site';
+---
+<header class="g6 bar">
+  <a class="brand" href="#top" aria-label={`${site.nombre}, inicio`}>{site.nombre}</a>
+  <nav class="menu-nav" aria-label="Principal">
+    <ul class="menu">
+      {site.menu.map((m) => <li><a href={m.href}>{m.label}</a></li>)}
+    </ul>
+  </nav>
+</header>

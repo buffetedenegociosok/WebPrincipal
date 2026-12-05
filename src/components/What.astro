@@ -1,0 +1,43 @@
+---
+import { site } from '../config/site';
+const servicios = [
+  { label: 'Para empezar', title: 'Rediseño de páginas web',
+    text: 'Tomamos la web que ya tenés y la volvemos tan buena como tu negocio: clara, cálida y pensada para el celular.',
+    incluye: 'Diagnóstico · Diseño · Desarrollo' },
+  { label: 'Estrategia', title: 'Consultoría de experiencia de marca digital',
+    text: 'Miramos cada lugar donde tu cliente te encuentra, de la web a los mensajes, y definimos qué tiene que sentir en cada uno.',
+    incluye: 'Auditoría · Recorrido del cliente · Estrategia' },
+];
+---
+<section class="what" id="que" aria-labelledby="que-t">
+  <div class="g6 what-head">
+    <h2 class="what-h" id="que-t">Qué hacemos</h2>
+    <p class="deck">Para pymes que ya tienen algo bueno y quieren que su presencia digital <em>lo demuestre.</em></p>
+  </div>
+  <ul class="what-list" aria-label="Servicios">
+    {servicios.map((s) => (
+      <li class="g6 what-row">
+        <p class="label">{s.label}</p>
+        <h3 class="what-title">{s.title}</h3>
+        <div class="what-body">
+          <p class="what-text">{s.text}</p>
+          <p class="what-inc">{s.incluye}</p>
+        </div>
+      </li>
+    ))}
+    <li class="g6 what-row is-next">
+      <p class="label">Lo que viene</p>
+      <h3 class="what-title">Entornos digitales <span class="hl">interactivos</span></h3>
+      <div class="what-body">
+        <p class="what-text">Experiencias para que tu cliente viva tu producto antes de comprarlo, no solo lo vea.</p>
+      </div>
+    </li>
+  </ul>
+  <div class="g6 what-close">
+    <p class="what-cta">Contanos qué hacés. <span class="deco">Lo pensamos juntos.</span></p>
+    <!-- CONFIRMAR: destino del botón. Por ahora es solo el botón; el flujo de contacto se diseña después. -->
+    <a class="btn" href={site.contacto || '#contacto'}>Escribinos
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </a>
+  </div>
+</section>

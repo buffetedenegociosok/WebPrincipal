@@ -1,0 +1,43 @@
+<!-- Escena de scroll (src/scripts/scene.ts). La columna lima ya está de fondo desde el principio.
+     Orden: entra la columna Porque → se pinta "aliada" → suben Productos y Servicios → en cada
+     tarjeta se dibuja la línea y aparece "Cuando no pasa".
+     La tarjeta del mensaje sube de forma pareja hasta que termina el resaltado de "aliada" (.64).
+     data-t = "desde,hasta" en el avance de la escena (0 = asoma abajo, .4 = queda fija, 1 = se suelta; tramo fijo de 150svh). -->
+<div class="scene why-scene" data-scene>
+  <section class="g6 screen-why" id="porque" aria-labelledby="porque-t">
+    <div class="why" data-t=".08,.56">
+      <div class="why-card" data-t=".08,.64" data-ease="linear">
+        <h2 class="why-title" id="porque-t">Porque</h2>
+        <p class="why-belief">las pymes que lograron un buen producto o servicio merecen tener a la tecnología como <span class="hl" data-t=".54,.64">aliada</span> para crecer.</p>
+      </div>
+      <div class="why-foot">
+        <p class="deck">Tenés algo bueno. La tecnología tiene que trabajar para que el mundo <em>lo viva</em>, no solo que lo vea.</p>
+        <p class="label">Lo que nos mueve</p>
+      </div>
+    </div>
+    <div class="empty-col" aria-hidden="true"><canvas class="dots-canvas"></canvas></div>
+    <div class="offer">
+      <article class="offer-card" aria-labelledby="productos-t" data-t=".62,.78">
+        <div class="offer-top">
+          <h3 class="offer-title" id="productos-t">Productos</h3>
+          <p class="offer-text">Tu producto convence cuando alguien lo tiene en la mano. Creemos que en la pantalla <em>tiene que pasar lo mismo.</em></p>
+        </div>
+        <div class="offer-foot" data-t=".74,.84">
+          <p class="label">Cuando no pasa</p>
+          <p>Se pierde la venta, o llega el cliente equivocado.</p>
+        </div>
+      </article>
+      <article class="offer-card" aria-labelledby="servicios-t" data-t=".7,.86">
+        <div class="offer-top">
+          <h3 class="offer-title" id="servicios-t">Servicios</h3>
+          <p class="offer-text">Tu servicio se nota en el trato. Creemos que tu cliente tiene que <em>sentirlo antes de escribirte.</em></p>
+        </div>
+        <div class="offer-foot" data-t=".82,.92">
+          <p class="label">Cuando no pasa</p>
+          <p>No podés cobrar lo que vale lo que hacés.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+  <div class="scene-hold" aria-hidden="true"></div>
+</div>

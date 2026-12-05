@@ -1,0 +1,13 @@
+---
+import { site } from '../config/site';
+import Cinta from './Cinta.astro';
+---
+<section class="screen-hero" id="top" aria-labelledby="h1">
+  <div class="hero-foot">
+    <h1 class="sr-only" id="h1">{site.nombre}: {site.cinta}.</h1>
+    <div class="pausa">
+      <label><input type="checkbox" id="pausa"><span class="off">Pausar el texto</span><span class="on">Seguir el texto</span></label>
+    </div>
+    <Cinta />
+  </div>
+</section>

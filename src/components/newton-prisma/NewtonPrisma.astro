@@ -1,0 +1,200 @@
+---
+/**
+ * NewtonPrisma — ilustración animada: la luz entra, pega en el prisma
+ * y se abre en franjas violeta (#6B2BFF) y lima (#C6FF3D) hasta el biombo.
+ *
+ * Uso:
+ *   <NewtonPrisma />                 // se reproduce una vez al entrar en pantalla
+ *   <NewtonPrisma loop />            // ciclo completo en loop
+ *   <NewtonPrisma eager />           // carga inmediata (si está arriba de todo en la página)
+ *   <NewtonPrisma class="mi-clase" alt="Texto alternativo propio" />
+ */
+import fondo from './assets/fondo.webp';
+import fondo900 from './assets/fondo-900.webp';
+import reflejo from './assets/reflejo.webp';
+import reflejo900 from './assets/reflejo-900.webp';
+import espectro from './assets/espectro.webp';
+import espectro900 from './assets/espectro-900.webp';
+import impacto from './assets/impacto.webp';
+import impacto900 from './assets/impacto-900.webp';
+import polvo from './assets/polvo.webp';
+import polvo900 from './assets/polvo-900.webp';
+import rayo from './assets/rayo.webp';
+import rayo900 from './assets/rayo-900.webp';
+
+interface Props {
+  /** Repetir la animación completa en loop (por defecto: se reproduce una vez y queda encendida). */
+  loop?: boolean;
+  /** Cargar las imágenes de inmediato en vez de en diferido. Usalo si el bloque está arriba de todo. */
+  eager?: boolean;
+  /** Texto alternativo de la escena. */
+  alt?: string;
+  /** Atributo sizes de las imágenes. */
+  sizes?: string;
+  class?: string;
+}
+
+const {
+  loop = false,
+  eager = false,
+  alt = 'Grabado antiguo en una hoja arrancada: Newton hace pasar un rayo de luz por un prisma y lo descompone en franjas violeta y lima que se proyectan sobre un biombo.',
+  sizes = '(min-width: 1380px) 1380px, 100vw',
+  class: className,
+} = Astro.props;
+
+const capas = [
+  { id: 'fondo',    big: fondo,    small: fondo900 },
+  { id: 'reflejo',  big: reflejo,  small: reflejo900 },
+  { id: 'espectro', big: espectro, small: espectro900 },
+  { id: 'impacto',  big: impacto,  small: impacto900 },
+  { id: 'polvo',    big: polvo,    small: polvo900 },
+  { id: 'rayo',     big: rayo,     small: rayo900 },
+];
+---
+
+<figure
+  class:list={['np', className]}
+  data-newton-prisma
+  data-mode={loop ? 'loop' : 'once'}
+  role="img"
+  aria-label={alt}
+>
+  {capas.map((c) => (
+    <img
+      class={`np__capa np__${c.id}`}
+      src={c.big.src}
+      srcset={`${c.small.src} 900w, ${c.big.src} 1380w`}
+      sizes={sizes}
+      width={c.big.width}
+      height={c.big.height}
+      alt=""
+      aria-hidden="true"
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      draggable="false"
+    />
+  ))}
+</figure>
+
+<style>
+  .np {
+    position: relative;
+    width: 100%;
+    max-width: 1380px;
+    aspect-ratio: 1380 / 937;
+    margin: 0;
+    isolation: isolate;      /* los modos de fusión no afectan al resto de la página */
+    overflow: hidden;
+    user-select: none;
+  }
+  .np__capa {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+  .np__reflejo,
+  .np__polvo { mix-blend-mode: screen; }
+
+  /* ---------- Estado inicial (solo si hay JS y se permite movimiento) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .np[data-ready] .np__rayo     { clip-path: inset(0 0 0 100%); }
+    .np[data-ready] .np__espectro { clip-path: inset(0 46.5% 0 53.5%); }
+    .np[data-ready] .np__reflejo,
+    .np[data-ready] .np__impacto,
+    .np[data-ready] .np__polvo    { opacity: 0; }
+
+    /* ---------- Una sola vez ---------- */
+    .np[data-mode='once'].is-visible .np__rayo {
+      animation: np-rayo-in 1.4s cubic-bezier(.3,.6,.3,1) forwards;
+    }
+    .np[data-mode='once'].is-visible .np__espectro {
+      animation:
+        np-espectro-in 2s cubic-bezier(.35,.55,.25,1) 1.3s forwards,
+        np-respira 2.2s ease-in-out 3.3s infinite alternate;
+    }
+    .np[data-mode='once'].is-visible .np__reflejo {
+      animation: np-aparece 1.4s ease-out 2.4s forwards, np-titila 1.7s ease-in-out 3.8s infinite alternate;
+    }
+    .np[data-mode='once'].is-visible .np__impacto {
+      animation: np-aparece 1.2s ease-out 2.6s forwards, np-respira 2.2s ease-in-out 3.8s infinite alternate;
+    }
+    .np[data-mode='once'].is-visible .np__polvo {
+      animation: np-aparece 1.6s ease-out 2.6s forwards, np-deriva 9s ease-in-out 2.6s infinite;
+    }
+
+    /* ---------- Loop ---------- */
+    .np[data-mode='loop'].is-visible .np__rayo     { animation: np-rayo-loop 8s infinite; }
+    .np[data-mode='loop'].is-visible .np__espectro { animation: np-espectro-loop 8s infinite, np-respira 2.2s ease-in-out infinite alternate; }
+    .np[data-mode='loop'].is-visible .np__reflejo  { animation: np-luces-loop 8s infinite, np-titila 1.7s ease-in-out infinite alternate; }
+    .np[data-mode='loop'].is-visible .np__impacto  { animation: np-impacto-loop 8s infinite; }
+    .np[data-mode='loop'].is-visible .np__polvo    { animation: np-luces-loop 8s infinite, np-deriva 8s linear infinite; }
+
+    /* Pausa cuando el bloque sale de pantalla (ahorra batería) */
+    .np.is-paused .np__capa { animation-play-state: paused; }
+  }
+
+  @keyframes np-rayo-in     { to { clip-path: inset(0 0 0 52.5%); } }
+  @keyframes np-espectro-in { to { clip-path: inset(0 46% 0 12.5%); } }
+  @keyframes np-aparece     { to { opacity: 1; } }
+  @keyframes np-respira     { from { filter: brightness(.97); } to { filter: brightness(1.06); } }
+  @keyframes np-titila      { from { filter: brightness(.9); }  to { filter: brightness(1.12); } }
+  @keyframes np-deriva {
+    0%, 100% { transform: translate(0, 0); }
+    50%      { transform: translate(-0.25%, 0.35%); }
+  }
+
+  @keyframes np-rayo-loop {
+    0%        { clip-path: inset(0 0 0 100%);   opacity: 1; }
+    20%, 86%  { clip-path: inset(0 0 0 52.5%);  opacity: 1; }
+    96%, 100% { clip-path: inset(0 0 0 52.5%);  opacity: 0; }
+  }
+  @keyframes np-espectro-loop {
+    0%, 20%   { clip-path: inset(0 46.5% 0 53.5%); opacity: 1; }
+    46%, 86%  { clip-path: inset(0 46% 0 12.5%);   opacity: 1; }
+    96%, 100% { clip-path: inset(0 46% 0 12.5%);   opacity: 0; }
+  }
+  @keyframes np-luces-loop {
+    0%, 28%   { opacity: 0; }
+    52%, 86%  { opacity: 1; }
+    96%, 100% { opacity: 0; }
+  }
+  @keyframes np-impacto-loop {
+    0%, 42%   { opacity: 0; }
+    52%, 86%  { opacity: 1; }
+    96%, 100% { opacity: 0; }
+  }
+</style>
+
+<script>
+  function initNewtonPrisma() {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll<HTMLElement>('[data-newton-prisma]').forEach((el) => {
+      if (el.dataset.npInit) return;
+      el.dataset.npInit = '1';
+      if (reduce || !('IntersectionObserver' in window)) return; // queda la escena completa, quieta
+
+      el.setAttribute('data-ready', '');
+      const loop = el.dataset.mode === 'loop';
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) {
+              el.classList.add('is-visible');
+              el.classList.remove('is-paused');
+            } else if (el.classList.contains('is-visible')) {
+              el.classList.add('is-paused');
+            }
+          }
+        },
+        { threshold: loop ? 0.15 : 0.4 }
+      );
+      io.observe(el);
+    });
+  }
+  initNewtonPrisma();
+  // Compatible con <ClientRouter /> / View Transitions
+  document.addEventListener('astro:page-load', initNewtonPrisma);
+</script>

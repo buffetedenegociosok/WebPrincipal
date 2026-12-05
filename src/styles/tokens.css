@@ -1,0 +1,55 @@
+/* Paleta: modo oscuro de DESIGN.md (medida con WCAG 2). Los modelos usan exactamente estos valores. */
+:root {
+  color-scheme: dark;
+  --bg: #16161A;
+  --surface: #1E1E24;
+  --text: #F4F4F6;          /* 16,4 sobre --bg */
+  --text-2: #A8A8B3;        /* 7,7 sobre --bg */
+  --violet: #6B2BFF;
+  --on-violet: #FFFFFF;     /* 6,2 sobre violeta */
+  --lime: #C6FF3D;
+  --on-lime: #0B0B0B;       /* 16,7 sobre lima */
+  --focus: #C6FF3D;
+
+  --ink-2: #45454F;         /* texto secundario sobre lima: 7,9 */
+
+  --f: 'Hanken Grotesk', system-ui, sans-serif;
+  --f-deco: 'Newsreader', Georgia, serif;   /* solo decorativa, desde 1,35 rem */
+
+  /* Base 8 px */
+  --s-xs: 4px; --s-sm: 8px; --s-md: 16px; --s-lg: 24px; --s-xl: 32px; --s-2xl: 48px; --s-3xl: 64px;
+  --tap: 48px;
+  --bar: 56px;              /* alto del encabezado (modelo: 54 → 56) */
+  --edge: 16px;             /* sangría del texto y de las tarjetas */
+  --frame: 16px;            /* borde lima de las tarjetas */
+
+  /* Grilla de los modelos: 6 columnas, separación 72 px a 1920, sin margen exterior. */
+  --gutter: clamp(16px, 3.75vw, 72px);
+
+  /* Tamaños medidos en los modelos a 1920 px, escalados con el ancho. */
+  --t-cinta: clamp(3.5rem, 7.8vw, 9.5rem);   /* 150 px */
+  --t-big: clamp(2.25rem, 5.75vw, 7rem);     /* 110 px */
+  --t-card: clamp(2rem, 3.35vw, 4rem);       /* 64 px */
+  --t-why: clamp(3.5rem, 5.42vw, 6.5rem);     /* 104 px */
+  --t-belief: clamp(1.75rem, 2.3vw, 2.75rem); /* 44 px */
+  --t-offer: clamp(2.5rem, 3.75vw, 4.5rem);   /* 72 px */
+  --t-offer-text: clamp(1.5rem, 2.1vw, 2.5rem); /* 40 px */
+  --t-deck: clamp(1.375rem, 1.67vw, 2rem);    /* 32 px */
+  --t-what: clamp(2rem, 2.5vw, 3rem);         /* 48 px */
+  --t-cta: clamp(2rem, 2.92vw, 3.5rem);       /* 56 px */
+  --t-menu: clamp(.875rem, 2.1vw, 2.5rem);   /* 40 px: entra "SERVICIOS" */
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* Movimiento (docs/storytelling-scroll.md). Entradas: ease-out. Hover y color: ease. */
+  --ease-out-quart: cubic-bezier(.165, .84, .44, 1);
+  --ease-out-expo: cubic-bezier(.19, 1, .22, 1);
+  --d-hover: 200ms;          /* color y fondo al pasar el mouse */
+  --d-press: 120ms;          /* respuesta al apretar */
+  --d-fill: 320ms;           /* relleno que sube en botones */
+  --d-reveal: 640ms;         /* entrada de bloques (modo reveal) */
+  --pin-len: 100svh;         /* largo del tramo fijo de una escena */
+}
+@supports (width: round(nearest, 10px, 8px)) {
+  :root { --gutter: round(nearest, clamp(16px, 3.75vw, 72px), 8px); }
+}

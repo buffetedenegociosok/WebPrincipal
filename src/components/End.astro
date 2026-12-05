@@ -1,0 +1,133 @@
+---
+import { site } from '../config/site';
+import Cinta from './Cinta.astro';
+import NewtonPrisma from './newton-prisma/NewtonPrisma.astro';
+/* Cierre del recorrido: repite la primera pantalla sobre el mismo fondo oscuro.
+   Quien quiera volver hace scroll hacia arriba o usa el menú, que lleva a cada sección.
+   Al centro, el grabado animado de Newton y el prisma (src/components/newton-prisma). */
+---
+<footer class="screen-end">
+  <div class="g6 bar">
+    <a class="brand" href="#top" aria-label={`${site.nombre}, volver al inicio`}>{site.nombre}</a>
+    <nav class="menu-nav" aria-label="Volver a una sección">
+      <ul class="menu">
+        {site.menu.map((m) => <li><a href={m.href}>{m.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+  <div class="prism">
+    <div class="prism-wrap" tabindex="0" aria-label="Escuchar Breathe (In the Air), de Pink Floyd">
+      <NewtonPrisma class="prism-img" sizes="(min-width: 700px) 560px, 80vw" />
+      <!-- Audio desde YouTube con nuestros controles (API de YouTube). El video está oculto:
+           esto va contra las reglas de YouTube para insertar videos y puede dejar de funcionar
+           si lo detectan. Decisión tomada a pedido el 2026-12-05. -->
+      <div class="now-playing" data-player>
+        <iframe
+          class="np-video"
+          aria-hidden="true"
+          tabindex="-1"
+          title="Breathe (In the Air), de Pink Floyd, en YouTube"
+          src="https://www.youtube-nocookie.com/embed/jcz0YxYl6Ac?enablejsapi=1&controls=0&rel=0&playsinline=1&iv_load_policy=3"
+          width="360" height="203" frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          loading="lazy"></iframe>
+        <div class="np-controls">
+          <button class="np-play" type="button" aria-label="Reproducir">
+            <svg class="i-play" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>
+            <svg class="i-pause" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+          </button>
+          <div class="np-info">
+            <p class="np-meta"><strong class="np-song">Breathe (In the Air)</strong><span class="np-band">Pink Floyd</span><span class="np-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p>
+            <div class="np-bar">
+              <span class="np-time np-cur">0:00</span>
+              <input class="np-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posición de la canción" />
+              <span class="np-time np-dur">--:--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-foot">
+    <div class="pausa">
+      <label><input type="checkbox" id="pausa-fin"><span class="off">Pausar el texto</span><span class="on">Seguir el texto</span></label>
+    </div>
+    <Cinta />
+    <p class="end-sign">{site.nombre} · {site.ciudad}</p>
+  </div>
+</footer>
+
+<script>
+  /* Controles propios para el video de YouTube: play/pausa, barra de tiempo y ecualizador.
+     La API de YouTube se carga recién la primera vez que alguien abre la tarjeta. */
+  type YTPlayer = {
+    playVideo(): void; pauseVideo(): void; seekTo(s: number, allow: boolean): void;
+    getCurrentTime(): number; getDuration(): number; getPlayerState(): number;
+  };
+  const card = document.querySelector<HTMLElement>('[data-player]');
+  if (card) {
+    const wrap = card.closest<HTMLElement>('.prism-wrap')!;
+    const frame = card.querySelector<HTMLIFrameElement>('.np-video')!;
+    const btn = card.querySelector<HTMLButtonElement>('.np-play')!;
+    const seek = card.querySelector<HTMLInputElement>('.np-seek')!;
+    const cur = card.querySelector('.np-cur')!, dur = card.querySelector('.np-dur')!;
+    const fmt = (t: number) => (isFinite(t) && t > 0) || t === 0 ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '--:--';
+    const paint = () => seek.style.setProperty('--p', `${seek.value}%`);
+
+    let player: YTPlayer | null = null, ready = false, wantPlay = false, dragging = false, timer = 0;
+
+    const tick = () => {
+      if (!player || dragging) return;
+      const d = player.getDuration(), t = player.getCurrentTime();
+      if (d) { dur.textContent = fmt(d); seek.value = String((t / d) * 100); cur.textContent = fmt(t); paint(); }
+    };
+    const setPlaying = (on: boolean) => {
+      wrap.classList.toggle('is-playing', on);
+      btn.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir');
+      clearInterval(timer);
+      if (on) timer = window.setInterval(tick, 250);
+      tick();
+    };
+
+    const load = () => {
+      if (player) return;
+      const w = window as any;
+      const create = () => {
+        player = new w.YT.Player(frame, {
+          events: {
+            onReady: () => { ready = true; tick(); if (wantPlay) player!.playVideo(); },
+            onStateChange: (e: { data: number }) => {
+              setPlaying(e.data === 1 || e.data === 3);         // 1 = sonando, 3 = cargando
+              if (e.data === 0) { player!.seekTo(0, true); player!.pauseVideo(); }  // terminó
+            },
+          },
+        }) as YTPlayer;
+      };
+      if (w.YT?.Player) return create();
+      const prev = w.onYouTubeIframeAPIReady;
+      w.onYouTubeIframeAPIReady = () => { prev?.(); create(); };
+      const s = document.createElement('script');
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.append(s);
+    };
+    wrap.addEventListener('pointerenter', load, { once: true });
+    wrap.addEventListener('focusin', load, { once: true });
+
+    btn.addEventListener('click', () => {
+      load();
+      if (!ready) { wantPlay = !wantPlay; return; }
+      player!.getPlayerState() === 1 ? player!.pauseVideo() : player!.playVideo();
+    });
+    seek.addEventListener('input', () => {
+      dragging = true; paint();
+      const d = player?.getDuration();
+      if (d) cur.textContent = fmt((+seek.value / 100) * d);
+    });
+    seek.addEventListener('change', () => {
+      const d = player?.getDuration();
+      if (d) player!.seekTo((+seek.value / 100) * d, true);
+      dragging = false;
+    });
+  }
+</script>
