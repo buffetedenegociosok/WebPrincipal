@@ -11,7 +11,7 @@ const noSe = c.servicios[c.servicios.length - 1].label;
 const menu = site.menu.find((m) => m.label === 'Menú')?.href ?? '/';
 const check = '/icons/sprite.svg#listo';
 ---
-<section class="ct" aria-labelledby="ct-t" data-ct data-endpoint={c.endpoint} data-no-se={noSe}>
+<section class="ct" aria-labelledby="ct-t" data-ct data-no-se={noSe}>
   <div class="g6 ct-head">
     <h1 class="ct-h" id="ct-t">Escribinos</h1>
     <ol class="ct-steps js-only" aria-label="Fases del mensaje">
@@ -27,8 +27,11 @@ const check = '/icons/sprite.svg#listo';
     <p class="label ct-now js-only" aria-hidden="true" data-ct-now>{c.fases[0]}</p>
   </div>
 
-  <form class="ct-form" action={c.endpoint || undefined} method="post" data-ct-form>
-    <!-- Trampa para robots: una persona no la ve ni la completa. -->
+  <!-- Netlify Forms: data-netlify hace que Netlify lo detecte al publicar; form-name dice a qué formulario va cada envío.
+       Sin JS, el envío lo recibe Netlify igual y muestra su página de confirmación. -->
+  <form class="ct-form" name={c.formulario} method="post" data-netlify="true" netlify-honeypot="_gotcha" data-ct-form>
+    <input type="hidden" name="form-name" value={c.formulario} />
+    <!-- Trampa para robots: una persona no la ve ni la completa (Netlify descarta los envíos que la traen). -->
     <div class="ct-trap" aria-hidden="true"><label>No completar <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>
 
     <!-- Fase 1: una sola opción (marca redonda) -->
@@ -157,7 +160,6 @@ const check = '/icons/sprite.svg#listo';
     const len = $('[data-ct-len]'), err = $('[data-ct-err]'), done = $('[data-ct-done]');
     const msg = $<HTMLTextAreaElement>('#ct-msg'), nombre = $<HTMLInputElement>('#ct-nombre');
     const dato = $<HTMLInputElement>('#ct-dato');
-    const endpoint = root.dataset.endpoint ?? '';
     const noSe = root.dataset.noSe ?? '';
     const max = msg.maxLength;
     const fases = steps.map((b) => b.querySelector('.ct-step-l')!.textContent ?? '');
@@ -246,20 +248,28 @@ const check = '/icons/sprite.svg#listo';
       if ((form.elements.namedItem('_gotcha') as HTMLInputElement).value) return thanks();   // robot: no se envía
       sending = true; update();
       try {
-        if (endpoint) {
-          const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-          if (!res.ok) throw new Error(String(res.status));
-        } else if (import.meta.env.DEV) {
-          console.warn('contacto.endpoint está vacío (src/config/contacto.ts): el envío se simula.');
+        if (import.meta.env.DEV) {
+          console.warn('Netlify Forms solo funciona en el sitio publicado: en desarrollo el envío se simula.');
           await new Promise((r) => setTimeout(r, 600));
         } else {
-          throw new Error('Sin destino');
+          /* Netlify Forms recibe el formulario codificado como URL, en la raíz del sitio.
+             Los servicios marcados van juntos en un solo campo, para que el mail los muestre todos. */
+          const data = new FormData(form);
+          const servicios = data.getAll('servicios').join(' · ');
+          data.delete('servicios');
+          data.set('servicios', servicios);
+          const res = await fetch('/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(data as unknown as Record<string, string>).toString(),
+          });
+          if (!res.ok) throw new Error(String(res.status));
         }
         sending = false;
         thanks();
       } catch {
         sending = false; update();
-        note.textContent = endpoint ? 'No pudimos enviarlo. Revisá tu conexión y probá de nuevo.' : 'Todavía no podemos recibir mensajes por acá.';
+        note.textContent = 'No pudimos enviarlo. Revisá tu conexión y probá de nuevo.';
       }
     };
 

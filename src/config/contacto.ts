@@ -1,11 +1,10 @@
 /** Flujo "Escribinos" (/escribinos): textos y opciones de las 4 fases.
  *  Diseño: lienzo Golden Circle, tablero "Contacto" (página 1). */
 export const contacto = {
-  /* CONFIRMAR: dirección del servicio que recibe el mensaje y lo reenvía al mail de Buffete
-     (Formspree, Getform, Basin o similar: cualquiera que acepte un POST con los campos del formulario y responda JSON).
-     El mensaje se manda desde la página, sin abrir ninguna app de la persona.
-     Vacío: en desarrollo el envío se simula; en el sitio publicado avisa que todavía no se puede enviar. */
-  endpoint: '',
+  /* Envío: Netlify Forms. Netlify detecta el formulario "contacto" al publicar, guarda cada mensaje
+     y avisa por mail (el destinatario se configura en el panel de Netlify, no acá).
+     El mensaje se manda desde la página, sin abrir ninguna app de la persona. En desarrollo el envío se simula. */
+  formulario: 'contacto',
   /* CONFIRMAR: plazo de respuesta que se promete en la pantalla final. */
   plazo: '[en menos de 48 h hábiles]',
   maxMensaje: 600,
