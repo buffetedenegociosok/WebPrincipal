@@ -144,6 +144,19 @@ const check = '/icons/sprite.svg#listo';
       </a>
     </div>
   </div>
+  <!-- Confirmación antes de enviar: un email mal escrito es una respuesta que nunca llega.
+       <dialog> modal: encierra el foco, Esc lo cierra y el foco vuelve a "Enviar mensaje". -->
+  <dialog class="ct-dlg" aria-labelledby="ct-dlg-t" aria-describedby="ct-dlg-d" data-ct-dlg>
+    <h2 class="ct-dlg-t" id="ct-dlg-t">¿Tu email está bien?</h2>
+    <p class="ct-dlg-d" id="ct-dlg-d">Te vamos a responder a esta dirección. Leela de nuevo antes de enviar.</p>
+    <p class="ct-dlg-mail" data-ct-dlg-mail></p>
+    <div class="ct-dlg-acts">
+      <button class="ct-sec" type="button" data-ct-fix>Corregir</button>
+      <button class="btn ct-dlg-ok" type="button" data-ct-ok autofocus>Sí, enviar
+        <svg aria-hidden="true" width="24" height="24"><use href="/icons/sprite.svg#flecha-derecha" /></svg>
+      </button>
+    </div>
+  </dialog>
 </section>
 
 <script>
@@ -297,10 +310,20 @@ const check = '/icons/sprite.svg#listo';
         note.classList.remove('is-nudge'); void note.offsetWidth; note.classList.add('is-nudge');
         return;
       }
-      step < 4 ? go(step + 1) : send();
+      step < 4 ? go(step + 1) : confirmar();
     });
     back.addEventListener('click', () => go(step - 1));
     steps.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.ctGo))));
+    /* Antes de enviar: el email grande, para leerlo de nuevo. Corregir vuelve al campo con el texto seleccionado. */
+    const dlg = $<HTMLDialogElement>('[data-ct-dlg]');
+    const confirmar = () => {
+      $('[data-ct-dlg-mail]').textContent = dato.value.trim();
+      dlg.showModal();
+    };
+    $('[data-ct-ok]').addEventListener('click', () => { dlg.close(); send(); });
+    $('[data-ct-fix]').addEventListener('click', () => { dlg.close(); dato.focus(); dato.select(); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });   // clic en el fondo = cancelar
+
     $('[data-ct-again]').addEventListener('click', () => {
       form.reset();
       err.textContent = '';

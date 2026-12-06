@@ -130,6 +130,26 @@
 .ct-done .g6 > .ct-sec { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; }
 .ct-done .g6 > .ct-next { grid-column: 1 / -1; }
 
+/* Confirmación del email */
+.ct-dlg {
+  width: min(640px, calc(100% - 2 * var(--edge))); max-width: none; padding: var(--s-xl);
+  border: 2px solid var(--line); background: var(--surface); color: var(--text);
+}
+.ct-dlg::backdrop { background: rgb(11 11 11 / .8); }
+.ct-dlg-t { font-size: clamp(1.75rem, 2.5vw, 2.5rem); line-height: 1.1; font-weight: 600; letter-spacing: -.035em; }
+.ct-dlg-d { margin-top: var(--s-sm); color: var(--text-2); }
+.ct-dlg-mail {
+  margin-top: var(--s-lg); padding: var(--s-md) var(--s-lg); border-left: var(--s-sm) solid var(--lime); background: var(--bg);
+  font-size: clamp(1.25rem, 2vw, 2rem); line-height: 1.25; font-weight: 600; overflow-wrap: anywhere;
+}
+.ct-dlg-acts { display: flex; flex-direction: column-reverse; gap: var(--s-md); margin-top: var(--s-xl); }
+.ct-dlg .ct-sec, .ct-dlg .ct-dlg-ok { justify-self: stretch; justify-content: center; font-size: 1.125rem; }
+.ct-dlg-ok { border: 0; font-family: inherit; cursor: pointer; }
+.ct-dlg-ok svg { flex-shrink: 0; }
+@media (min-width: 600px) {
+  .ct-dlg-acts { flex-direction: row; justify-content: flex-end; }
+}
+
 /* Enviado */
 .ct-done-main { margin-top: var(--s-2xl); row-gap: var(--s-xl); align-items: start; }
 .ct-badge {
@@ -192,6 +212,10 @@
   .ct-phase.is-in[data-dir='prev'] > * { animation-name: ct-from-prev; }
   .ct-note.is-nudge { animation: ct-nudge 320ms var(--ease-out-quart); }
 
+  /* Confirmación: sube un poco y aparece; el fondo se oscurece. */
+  .ct-dlg[open] { animation: ct-dlg-in 320ms var(--ease-out-expo); }
+  .ct-dlg[open]::backdrop { animation: ct-fade 240ms ease; }
+
   /* Cierre (pico-final): el sello aparece, la tilde se dibuja, el agradecimiento sube. */
   .ct-done:not([hidden]) .ct-badge { animation: ct-pop 480ms var(--ease-out-expo) both; }
   .ct-done:not([hidden]) .ct-badge svg { animation: ct-draw 400ms var(--ease-out-quart) 280ms both; }
@@ -206,3 +230,4 @@
 @keyframes ct-draw { from { clip-path: inset(0 100% 0 0); } }
 @keyframes ct-up { from { opacity: 0; transform: translateY(var(--s-xl)); } }
 @keyframes ct-fade { from { opacity: 0; } }
+@keyframes ct-dlg-in { from { opacity: 0; transform: translateY(var(--s-md)) scale(.98); } }
