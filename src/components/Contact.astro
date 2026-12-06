@@ -196,6 +196,7 @@ const check = '/icons/sprite.svg#listo';
       const listo = ok(step);
       next.setAttribute('aria-disabled', String(!listo || sending));
       nextL.textContent = sending ? 'Enviando…' : step === 4 ? 'Enviar mensaje' : 'Siguiente';
+      note.classList.remove('is-error');
       if (!sending) note.textContent = !listo ? falta(step) : step === 4 ? 'Solo usamos tus datos para responderte.' : 'Podés volver a cualquier fase sin perder lo que escribiste.';
       back.hidden = step === 1;
       now.textContent = fases[step - 1] ?? '';
@@ -267,9 +268,11 @@ const check = '/icons/sprite.svg#listo';
         }
         sending = false;
         thanks();
-      } catch {
+      } catch (e) {
+        console.error('Escribinos: el envío a Netlify Forms falló', e);
         sending = false; update();
-        note.textContent = 'No pudimos enviarlo. Revisá tu conexión y probá de nuevo.';
+        note.textContent = 'No pudimos enviar tu mensaje. Probá de nuevo en un momento.';
+        note.classList.add('is-error');
       }
     };
 

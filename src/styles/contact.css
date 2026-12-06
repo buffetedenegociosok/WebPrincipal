@@ -98,6 +98,7 @@
 .ct-acts { margin-top: auto; padding-top: var(--s-2xl); row-gap: var(--s-md); align-items: center; }
 .ct-note { font-size: 1rem; line-height: 1.5rem; color: var(--text-2); }
 .ct-note.is-nudge { color: var(--text); }
+.ct-note.is-error { color: var(--lime); font-size: clamp(1.125rem, 1.25vw, 1.5rem); line-height: 1.33; font-weight: 600; }
 .ct-acts .ct-next { justify-self: stretch; justify-content: space-between; border: 0; font-family: inherit; font-size: 1.125rem; white-space: nowrap; cursor: pointer; }
 .ct-acts .ct-next svg { flex-shrink: 0; }
 @media (max-width: 599.98px) { .ct-acts .ct-next { gap: var(--s-sm); padding-inline: var(--s-lg); } }
