@@ -27,8 +27,19 @@ const total = proyectos.length;
 
         <figure class="pf-media" style={`--tinte: ${p.tinte}`}>
           {p.imagen
-            ? <img src={p.imagen} alt={p.alt ?? ''} width="2432" height="1216" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
-            : <figcaption class="label pf-ph">Imagen del proyecto</figcaption>}
+            ? <picture>
+                {p.imagenMovil && <source media="(max-width: 1023.98px)" srcset={p.imagenMovil} width="1216" height="912" />}
+                <img src={p.imagen} alt={p.alt ?? ''} width="2432" height="1216" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+              </picture>
+            : <figcaption class="label pf-ph">{p.leyenda ?? 'Imagen del proyecto'}</figcaption>}
+          {p.demo && <>
+            <button class="pf-try js-only" type="button" data-pf-try={p.demo} data-nombre={p.nombre}>Probá la web
+              <svg aria-hidden="true" width="24" height="24"><use href="/icons/sprite.svg#flecha-derecha" /></svg>
+            </button>
+            <button class="pf-close" type="button" hidden data-pf-close aria-label="Cerrar el sitio y volver a la imagen">
+              <svg aria-hidden="true" width="24" height="24"><use href="/icons/sprite.svg#cerrar" /></svg>
+            </button>
+          </>}
         </figure>
 
         <div class="pf-info">
@@ -43,7 +54,7 @@ const total = proyectos.length;
           <div class="pf-end">
             <dl class="pf-meta"><div><dt class="label">Resultado</dt><dd>{p.resultado}</dd></div></dl>
             {p.caso && (
-              <a class="pf-cta" href={p.caso}>Ver el caso
+              <a class="pf-cta" href={p.caso} {...(/^https?:/.test(p.caso) ? { target: '_blank', rel: 'noopener' } : {})}>{p.boton ?? (/^https?:/.test(p.caso) ? <>Ver el sitio<span class="sr-only"> de {p.nombre} (se abre en otra pestaña)</span></> : 'Ver el caso')}
                 <svg aria-hidden="true" width="24" height="24"><use href="/icons/sprite.svg#flecha-derecha" /></svg>
               </a>
             )}
@@ -81,7 +92,42 @@ const total = proyectos.length;
       busy = null;
     };
 
+    /* Sitio en vivo (campo demo, solo escritorio): la imagen es la portada y el sitio carga recién al pedirlo.
+       Se dibuja a 1440 px de ancho y se achica al panel (--k), para ver la versión de escritorio y no la de tablet.
+       sandbox sin allow-top-navigation: el sitio no puede sacar a la persona del portafolio. */
+    const ANCHO = 1440;
+    const sizer = new ResizeObserver((es) => es.forEach((e) => (e.target as HTMLElement).style.setProperty('--k', String(e.contentRect.width / ANCHO))));
+    const closeDemo = (fig: Element | null) => {
+      if (!fig?.classList.contains('is-demo')) return;
+      fig.querySelector('iframe')?.remove();
+      fig.classList.remove('is-demo');
+      sizer.unobserve(fig);
+      fig.querySelector<HTMLElement>('[data-pf-close]')!.hidden = true;
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-pf-try]').forEach((btn) => btn.addEventListener('click', () => {
+      const fig = btn.closest('.pf-media') as HTMLElement;
+      const f = document.createElement('iframe');
+      f.className = 'pf-frame';
+      f.src = btn.dataset.pfTry!;
+      f.title = `Sitio de ${btn.dataset.nombre}, en vivo`;
+      f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      sizer.observe(fig);
+      fig.append(f);
+      fig.classList.add('is-demo');
+      const close = fig.querySelector<HTMLButtonElement>('[data-pf-close]')!;
+      close.hidden = false;
+      close.focus();
+      live.textContent = `Se abrió el sitio de ${btn.dataset.nombre} dentro del panel.`;
+    }));
+    root.querySelectorAll<HTMLButtonElement>('[data-pf-close]').forEach((c) => c.addEventListener('click', () => {
+      const fig = c.closest('.pf-media');
+      closeDemo(fig);
+      fig?.querySelector<HTMLElement>('[data-pf-try]')?.focus();
+    }));
+
     const show = (next: number, dir: 'next' | 'prev') => {
+      closeDemo(slides[i].querySelector('.pf-media'));
       const from = i;
       i = (next + n) % n;
       if (i === from) return;

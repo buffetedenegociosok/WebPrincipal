@@ -3,7 +3,70 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/sections.css';
 import { site } from '../config/site';
-const { title = site.seo.title, description = site.seo.description } = Astro.props as { title?: string; description?: string };
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Nombre corto de la página para la miga de pan (Inicio › Portafolio). Sin él, es la portada. */
+  miga?: string;
+  /** true: que no aparezca en buscadores. */
+  noindex?: boolean;
+}
+const { title = site.seo.title, description = site.seo.description, miga, noindex = false } = Astro.props;
+
+const base = Astro.site!;
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$|\/$/, '') || '/', base).href;
+const inicio = new URL('/', base).href;
+const imagen = new URL(site.seo.imagen, base).href;
+/* Las vistas previas de Netlify (deploy previews, ramas) no se indexan: solo el sitio publicado. */
+const ocultar = noindex || (!!process.env.CONTEXT && process.env.CONTEXT !== 'production');
+
+/* Datos estructurados (schema.org): le dicen a Google y a los buscadores con IA quién es Buffete,
+   qué ofrece y dónde, sin que tengan que deducirlo del diseño. */
+const org = {
+  '@type': 'ProfessionalService',
+  '@id': `${inicio}#organizacion`,
+  name: site.nombre,
+  url: inicio,
+  logo: new URL('/favicon.svg', base).href,
+  image: imagen,
+  description: site.seo.description,
+  slogan: site.cinta,
+  address: { '@type': 'PostalAddress', addressLocality: 'Ciudad Autónoma de Buenos Aires', addressRegion: 'CABA', addressCountry: 'AR' },
+  areaServed: [
+    { '@type': 'City', name: 'Ciudad Autónoma de Buenos Aires' },
+    { '@type': 'Country', name: 'Argentina' },
+  ],
+  knowsLanguage: 'es',
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', url: new URL('/escribinos', base).href, availableLanguage: 'es' },
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Servicios',
+    itemListElement: site.seo.servicios.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: s.nombre, description: s.descripcion, provider: { '@id': `${inicio}#organizacion` } },
+    })),
+  },
+  ...(site.seo.perfiles.length ? { sameAs: site.seo.perfiles } : {}),
+};
+const grafo: Record<string, unknown>[] = [
+  org,
+  { '@type': 'WebSite', '@id': `${inicio}#sitio`, url: inicio, name: site.nombre, inLanguage: 'es-AR', publisher: { '@id': `${inicio}#organizacion` } },
+  {
+    '@type': 'WebPage', '@id': `${canonical}#pagina`, url: canonical, name: title, description,
+    inLanguage: 'es-AR', isPartOf: { '@id': `${inicio}#sitio` }, about: { '@id': `${inicio}#organizacion` },
+    primaryImageOfPage: { '@type': 'ImageObject', url: imagen, width: 1200, height: 630 },
+  },
+];
+if (miga) grafo.push({
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: inicio },
+    { '@type': 'ListItem', position: 2, name: miga, item: canonical },
+  ],
+});
+/* "<" escapado para que ningún texto pueda cerrar la etiqueta <script>. */
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo }).replace(/</g, '\\u003c');
 ---
 <!doctype html>
 <html lang="es-AR">
@@ -12,12 +75,33 @@ const { title = site.seo.title, description = site.seo.description } = Astro.pro
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <meta name="robots" content={ocultar ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}>
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#16161A">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content={site.nombre}>
+  <meta property="og:url" content={canonical}>
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:locale" content="es_AR">
+  <meta property="og:image" content={imagen}>
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content={site.seo.imagenAlt}>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={imagen}>
+  <meta name="twitter:image:alt" content={site.seo.imagenAlt}>
+
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="Resumen del sitio para asistentes de IA">
+  <script type="application/ld+json" set:html={jsonLd} />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">

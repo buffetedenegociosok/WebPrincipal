@@ -4,9 +4,12 @@ import Header from '../components/Header.astro';
 import Portfolio from '../components/Portfolio.astro';
 import GridOverlay from '../components/GridOverlay.astro';
 import { site } from '../config/site';
+import { portafolioListo } from '../config/proyectos';
 /* Recorrido: portada → Portafolio (botón del encabezado) → esta pantalla, un proyecto por vez. */
 ---
 <Base
+  miga="Portafolio"
+  noindex={!portafolioListo}
   title={`Portafolio · ${site.nombre}`}
   description={`Proyectos de ${site.nombre}: experiencias digitales para pymes de CABA, pensadas para vivirse desde el celular.`}
 >

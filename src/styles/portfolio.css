@@ -24,9 +24,60 @@
 .pf-ln { display: block; }
 .pf-count { color: var(--text-2); }
 
-.pf-media { position: relative; margin: 0; aspect-ratio: 4 / 3; background: var(--tinte, var(--surface)); overflow: hidden; }
-.pf-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pf-media { position: relative; margin: 0; aspect-ratio: 4 / 3; background: var(--tinte, var(--surface)); overflow: hidden; border: var(--s-sm) solid var(--lime); }   /* marco lima: la imagen y el sitio en vivo quedan adentro */
+.pf-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }   /* top: en una captura de sitio, lo que lo identifica está arriba */
 .pf-ph { position: absolute; left: var(--s-md); bottom: var(--s-md); color: var(--text); }
+
+/* Sitio en vivo (campo demo): solo en escritorio; en el celular el panel es chico para usarlo y queda "Ver el sitio". */
+.pf-try, .pf-close { display: none; }
+@media (min-width: 1024px) {
+  .pf-try {
+    position: absolute; left: var(--s-xl); bottom: var(--s-xl); z-index: 1;
+    display: flex; align-items: center; gap: var(--s-md); min-height: var(--tap); padding: 0 var(--s-lg);
+    border: 0; background: var(--lime); color: var(--on-lime); cursor: pointer;
+    font: 700 .875rem/1 var(--f); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+  }
+  .pf-close:not([hidden]) {
+    position: absolute; right: var(--s-md); bottom: var(--s-md); z-index: 2;   /* abajo: arriba a la derecha suele estar el menú del sitio */
+    display: grid; place-items: center; width: var(--tap); height: var(--tap);
+    border: 0; background: var(--bg); color: var(--lime); cursor: pointer;
+  }
+  .pf-try svg, .pf-close svg { transition: transform var(--d-hover) ease; }
+  .pf-try:focus-visible, .pf-close:focus-visible { outline-color: var(--lime); outline-offset: 4px; }
+  .is-demo .pf-try, .is-demo picture, .is-demo > img { display: none; }
+  .pf-frame {
+    position: absolute; top: 0; left: 0; width: 1440px; height: calc(100% / var(--k, 1));
+    border: 0; background: var(--tinte); transform: scale(var(--k, 1)); transform-origin: 0 0;
+  }
+}
+/* Llamar la atención sobre "Probá la web": tres pulsos lima que salen del botón cuando termina la
+   entrada del proyecto, y la flecha que se adelanta cada 3 s. Con el mouse encima o con el foco, se queda quieto.
+   Solo transform y opacity; con movimiento reducido no corre. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .pf-try::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: 0 0 0 4px var(--lime); opacity: 0;
+    animation: pf-ping 1.6s var(--ease-out-quart) 1.2s 3;
+  }
+  .pf-try svg { animation: pf-nudge 3s var(--ease-out-quart) 1.6s infinite; }
+  .pf-try:hover svg, .pf-try:focus-visible svg { animation: none; }
+  .pf-try:hover::after, .pf-try:focus-visible::after { animation: none; }
+}
+@keyframes pf-ping {
+  0% { transform: scale(1); opacity: .9; }
+  70%, 100% { transform: scale(1.18, 1.6); opacity: 0; }
+}
+@keyframes pf-nudge {
+  0%, 60%, 100% { transform: translateX(0); }
+  70% { transform: translateX(8px); }
+  80% { transform: translateX(0); }
+  90% { transform: translateX(4px); }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .pf-try:hover { background: var(--violet); color: var(--on-violet); }
+  .pf-try:hover svg { transform: translateX(4px); }
+  .pf-close:hover { background: var(--violet); color: var(--on-violet); }
+}
 
 .pf-info {
   display: grid; gap: var(--s-lg); margin-top: var(--s-md); padding: var(--s-lg) var(--edge);
@@ -44,7 +95,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: var(--s-md);
   min-height: var(--bar); padding: 0 var(--s-lg);
   background: var(--bg); color: var(--lime); text-decoration: none;
-  font-size: .875rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  font-size: .875rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
   transition: background-color var(--d-hover) ease, color var(--d-hover) ease;
 }
 .pf-cta:focus-visible { outline-color: var(--on-lime); }
@@ -103,16 +154,20 @@
   .pf-text { font-size: clamp(1.125rem, 1.25vw, 1.5rem); line-height: 1.35; }
   .pf-meta dd { font-size: clamp(1.25rem, 1.25vw, 1.5rem); line-height: 1.35; }
 
-  /* Con JS: un proyecto a la vez, ocupando la pantalla. */
+  /* Con JS: un proyecto a la vez, ocupando la pantalla. min-height (no height): si los detalles no
+     entran, la pantalla crece y la página se scrollea en vez de que el panel se salga por abajo.
+     32 px de aire al pie para que el panel lima no quede pegado al borde (parecía cortado). */
   .pf-live {
-    height: max(640px, calc(100svh - var(--header-h)));
+    min-height: max(640px, calc(100svh - var(--header-h)));
+    padding-bottom: var(--s-xl);
     grid-template-rows: auto minmax(240px, 1fr) auto;
   }
   .pf-live .pf-slides, .pf-live .pf-slide { grid-row: 1 / 4; grid-template-rows: subgrid; }
   .pf-live .pf-media { aspect-ratio: auto; min-height: 0; }
 
   /* Flechas: columnas 1 y 6, desde la imagen hasta el piso; blancos enormes al borde de la pantalla (Fitts). */
-  .pf-arrow { grid-row: 2 / 4; height: auto; margin-top: 0; }
+  /* z-index: el proyecto ocupa las 6 columnas (subgrilla) y quedaba encima: las flechas no recibían el clic. */
+  .pf-arrow { grid-row: 2 / 4; height: auto; margin-top: 0; position: relative; z-index: 2; }
   .g6 > .pf-prev { grid-column: 1 / 2; }
   .g6 > .pf-next { grid-column: 6 / 7; }
   .pf-arrow svg { width: clamp(48px, 5vw, 96px); height: clamp(48px, 5vw, 96px); }
