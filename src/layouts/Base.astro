@@ -3,18 +3,19 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/sections.css';
 import { site } from '../config/site';
+const { title = site.seo.title, description = site.seo.description } = Astro.props as { title?: string; description?: string };
 ---
 <!doctype html>
 <html lang="es-AR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{site.seo.title}</title>
-  <meta name="description" content={site.seo.description}>
+  <title>{title}</title>
+  <meta name="description" content={description}>
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#16161A">
-  <meta property="og:title" content={site.seo.title}>
-  <meta property="og:description" content={site.seo.description}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
   <meta property="og:locale" content="es_AR">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">

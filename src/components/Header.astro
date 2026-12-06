@@ -1,11 +1,14 @@
 ---
 import { site } from '../config/site';
+/* home: en la portada la marca sube al borde (#top); en otras páginas vuelve a la portada.
+   actual: href de la página abierta, para marcar su botón con aria-current. */
+const { home = true, actual = '' } = Astro.props as { home?: boolean; actual?: string };
 ---
-<header class="g6 bar">
-  <a class="brand" href="#top" aria-label={`${site.nombre}, inicio`}>{site.nombre}</a>
+<header class="g6 bar" id="top"><!-- id="top": la marca (arriba y en el cierre) lleva al borde superior sin esconder el header. -->
+  <a class="brand" href={home ? '#top' : '/'} aria-label={`${site.nombre}, inicio`}>{site.nombre}</a>
   <nav class="menu-nav" aria-label="Principal">
     <ul class="menu">
-      {site.menu.map((m) => <li><a href={m.href}>{m.label}</a></li>)}
+      {site.menu.map((m) => <li><a href={m.href} aria-current={m.href === actual ? 'page' : undefined}>{m.label}</a></li>)}
     </ul>
   </nav>
 </header>

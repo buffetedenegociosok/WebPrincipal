@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Contact from '../components/Contact.astro';
+import GridOverlay from '../components/GridOverlay.astro';
+import { site } from '../config/site';
+/* Recorrido: portada → Escribinos (botón del encabezado o de "Qué hacemos") → el mensaje en 4 fases.
+   El encabezado queda siempre visible para salir del flujo sin terminarlo. */
+---
+<Base
+  title={`Escribinos · ${site.nombre}`}
+  description={`Contale a ${site.nombre} qué hacés y en qué te podemos ayudar. Cuatro preguntas cortas y te respondemos por email.`}
+>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <Header home={false} actual="/escribinos" />
+  <main id="contenido">
+    <Contact />
+  </main>
+  <GridOverlay />
+  <script>import '../scripts/grid';</script>
+</Base>

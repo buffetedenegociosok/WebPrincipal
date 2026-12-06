@@ -1,0 +1,304 @@
+---
+import { contacto as c } from '../config/contacto';
+import { site } from '../config/site';
+import '../styles/contact.css';
+/* Escribinos en 4 fases (diseño: lienzo Golden Circle, tablero "Contacto").
+   Escritorio: pregunta en las columnas 1–2, respuesta en las 3–6; acciones siempre al pie, en el mismo lugar (Fitts).
+   Sin JS: las 4 fases se ven una debajo de la otra y el formulario se envía entero con "Enviar mensaje".
+   Las opciones son radios y casillas nativas con forma de tarjeta: teclado, lector de pantalla y envío sin JS gratis. */
+const [p1, p2, p3, p4] = c.preguntas;
+const noSe = c.servicios[c.servicios.length - 1].label;
+const menu = site.menu.find((m) => m.label === 'Menú')?.href ?? '/';
+const check = '/icons/sprite.svg#listo';
+---
+<section class="ct" aria-labelledby="ct-t" data-ct data-endpoint={c.endpoint} data-no-se={noSe}>
+  <div class="g6 ct-head">
+    <h1 class="ct-h" id="ct-t">Escribinos</h1>
+    <ol class="ct-steps js-only" aria-label="Fases del mensaje">
+      {c.fases.map((f, k) => (
+        <li>
+          <button class="ct-step" type="button" data-ct-go={k + 1} disabled>
+            <span class="ct-step-bar" aria-hidden="true"></span>
+            <span class="label ct-step-l">{f}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+    <p class="label ct-now js-only" aria-hidden="true" data-ct-now>{c.fases[0]}</p>
+  </div>
+
+  <form class="ct-form" action={c.endpoint || undefined} method="post" data-ct-form>
+    <!-- Trampa para robots: una persona no la ve ni la completa. -->
+    <div class="ct-trap" aria-hidden="true"><label>No completar <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label></div>
+
+    <!-- Fase 1: una sola opción (marca redonda) -->
+    <div class="g6 ct-phase" role="group" aria-labelledby="ct-q1" data-ct-phase="1">
+      <div class="ct-q">
+        <h2 class="ct-qt" id="ct-q1" tabindex="-1">{p1.titulo}</h2>
+        <p class="ct-help">{p1.ayuda}</p>
+      </div>
+      <div class="ct-a ct-opts">
+        {c.negocios.map((o) => (
+          <label class="ct-opt">
+            <input class="ct-in" type="radio" name="negocio" value={o.label} required />
+            <span class="ct-opt-l">{o.label}</span>
+            <span class="ct-opt-h">{o.ayuda}</span>
+            <span class="ct-mark is-round" aria-hidden="true"><svg width="24" height="24"><use href={check} /></svg></span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    <!-- Fase 2: varias opciones (marca cuadrada); "Todavía no lo sé" excluye a las demás -->
+    <div class="g6 ct-phase" role="group" aria-labelledby="ct-q2" data-ct-phase="2">
+      <div class="ct-q">
+        <h2 class="ct-qt" id="ct-q2" tabindex="-1">{p2.titulo}</h2>
+        <p class="ct-help">{p2.ayuda}</p>
+      </div>
+      <div class="ct-a ct-opts">
+        {c.servicios.map((o) => (
+          <label class="ct-opt">
+            <input class="ct-in" type="checkbox" name="servicios" value={o.label} />
+            <span class="ct-opt-l">{o.label}</span>
+            <span class="ct-opt-h">{o.ayuda}</span>
+            <span class="ct-mark" aria-hidden="true"><svg width="24" height="24"><use href={check} /></svg></span>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    <!-- Fase 3: mensaje opcional -->
+    <div class="g6 ct-phase" role="group" aria-labelledby="ct-q3" data-ct-phase="3">
+      <div class="ct-q">
+        <h2 class="ct-qt" id="ct-q3" tabindex="-1">{p3.titulo}</h2>
+        <p class="ct-help">{p3.ayuda}</p>
+      </div>
+      <div class="ct-a ct-field">
+        <label class="label ct-lbl" for="ct-msg">Tu mensaje · opcional</label>
+        <textarea class="ct-input ct-area" id="ct-msg" name="mensaje" maxlength={c.maxMensaje} aria-describedby="ct-len"
+          placeholder="Qué vendés, a quién, y qué te gustaría que cambie."></textarea>
+        <p class="ct-len js-only" id="ct-len" data-ct-len>0 / {c.maxMensaje}</p>
+      </div>
+    </div>
+
+    <!-- Fase 4: datos, con el resumen de lo anterior a la izquierda -->
+    <div class="g6 ct-phase" role="group" aria-labelledby="ct-q4" data-ct-phase="4">
+      <div class="ct-q">
+        <h2 class="ct-qt" id="ct-q4" tabindex="-1">{p4.titulo}</h2>
+        <p class="ct-help">{p4.ayuda}</p>
+        <dl class="ct-sum js-only" data-ct-sum>
+          <div><dt class="label">Negocio</dt><dd data-k="negocio">—</dd></div>
+          <div><dt class="label">Necesitás</dt><dd data-k="servicios">—</dd></div>
+          <div><dt class="label">Mensaje</dt><dd data-k="mensaje">—</dd></div>
+        </dl>
+      </div>
+      <div class="ct-a ct-data">
+        <div class="ct-field">
+          <label class="label ct-lbl" for="ct-nombre">Tu nombre</label>
+          <input class="ct-input" id="ct-nombre" name="nombre" type="text" autocomplete="name" placeholder="Cómo te llamamos" required />
+        </div>
+        <div class="ct-field">
+          <label class="label ct-lbl" for="ct-dato">Tu email</label>
+          <input class="ct-input" id="ct-dato" name="email" type="email" inputmode="email" autocomplete="email" placeholder="nombre@tunegocio.com" required aria-describedby="ct-err" />
+          <p class="ct-err" id="ct-err" data-ct-err></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Acciones: Atrás a la izquierda, avance a la derecha, siempre en el mismo lugar -->
+    <div class="g6 ct-acts">
+      <button class="ct-back js-only" type="button" data-ct-back hidden>
+        <svg aria-hidden="true" width="24" height="24"><use href="/icons/sprite.svg#flecha-izquierda" /></svg>Atrás
+      </button>
+      <p class="ct-note js-only" aria-live="polite" data-ct-note></p>
+      <button class="btn ct-next" type="submit" data-ct-next>
+        <span data-ct-next-l>Enviar mensaje</span>
+        <svg aria-hidden="true" width="24" height="24"><use href="/icons/sprite.svg#flecha-derecha" /></svg>
+      </button>
+    </div>
+  </form>
+
+  <!-- Enviado: agradecimiento y refuerzo (pico-final). Solo con JS. -->
+  <div class="ct-done" data-ct-done hidden>
+    <div class="g6 ct-done-main">
+      <p class="label ct-badge"><svg aria-hidden="true" width="24" height="24"><use href={check} /></svg>Mensaje enviado</p>
+      <h2 class="ct-thanks" tabindex="-1" data-ct-thanks>¡Gracias, <span class="ct-nw"><span class="hl" data-ct-name>de verdad</span>!</span></h2>
+      <div class="ct-reinforce">
+        <p class="ct-deco">Ya diste el paso más difícil: contarnos tu idea. Ahora nos toca a nosotros.</p>
+        <p class="ct-when">Te respondemos por email {c.plazo}.</p>
+      </div>
+      <dl class="g6 ct-recap" data-ct-recap>
+        <div><dt class="label">Negocio</dt><dd data-k="negocio"></dd></div>
+        <div><dt class="label">Necesitás</dt><dd data-k="servicios"></dd></div>
+        <div><dt class="label">Mensaje</dt><dd data-k="mensaje"></dd></div>
+      </dl>
+    </div>
+    <div class="g6 ct-acts">
+      <button class="ct-sec" type="button" data-ct-again>Escribir otro</button>
+      <p class="ct-note">Si te olvidaste de algo, escribí otro mensaje.</p>
+      <a class="btn ct-next" href={menu}>Volver al menú
+        <svg aria-hidden="true" width="24" height="24"><use href="/icons/sprite.svg#flecha-derecha" /></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Una fase por vez. Avanzar solo con la fase completa (el botón queda gris y la nota dice qué falta).
+     Las barras de arriba llevan a las fases ya hechas, sin perder lo escrito. Al cambiar de fase, el foco va a la pregunta. */
+  const root = document.querySelector<HTMLElement>('[data-ct]');
+  if (root) {
+    const form = root.querySelector<HTMLFormElement>('[data-ct-form]')!;
+    const phases = [...root.querySelectorAll<HTMLElement>('[data-ct-phase]')];
+    const steps = [...root.querySelectorAll<HTMLButtonElement>('[data-ct-go]')];
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const now = $('[data-ct-now]'), note = $('[data-ct-note]'), back = $<HTMLButtonElement>('[data-ct-back]');
+    const next = $<HTMLButtonElement>('[data-ct-next]'), nextL = $('[data-ct-next-l]');
+    const len = $('[data-ct-len]'), err = $('[data-ct-err]'), done = $('[data-ct-done]');
+    const msg = $<HTMLTextAreaElement>('#ct-msg'), nombre = $<HTMLInputElement>('#ct-nombre');
+    const dato = $<HTMLInputElement>('#ct-dato');
+    const endpoint = root.dataset.endpoint ?? '';
+    const noSe = root.dataset.noSe ?? '';
+    const max = msg.maxLength;
+    const fases = steps.map((b) => b.querySelector('.ct-step-l')!.textContent ?? '');
+    let step = 1, sending = false;
+
+    form.noValidate = true;
+    const checked = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]:checked`)].map((i) => i.value);
+
+    /* Email: algo, @, dominio y terminación (.com, .ar…). */
+    const datoOk = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(dato.value.trim());
+    const ok = (n: number) =>
+      n === 1 ? checked('negocio').length > 0 :
+      n === 2 ? checked('servicios').length > 0 :
+      n === 3 ? true :
+      nombre.value.trim().length > 0 && datoOk();
+    const falta = (n: number) =>
+      n <= 2 ? 'Elegí una opción para seguir.' :
+      !nombre.value.trim() ? 'Falta tu nombre.' :
+      !dato.value.trim() ? 'Falta tu email.' :
+      'Revisá tu email.';
+
+    const corto = (t: string) => (t.length > 72 ? t.slice(0, 72).trimEnd() + '…' : t);
+    const resumen = () => ({
+      negocio: checked('negocio')[0] ?? '—',
+      servicios: checked('servicios').join(' · ') || '—',
+      mensaje: msg.value.trim() ? corto(msg.value.trim()) : 'Lo hablamos después',
+    });
+    const fill = (sel: string) => {
+      const r = resumen() as Record<string, string>;
+      root.querySelectorAll<HTMLElement>(`${sel} [data-k]`).forEach((dd) => { dd.textContent = r[dd.dataset.k!]; });
+    };
+
+    const update = () => {
+      const listo = ok(step);
+      next.setAttribute('aria-disabled', String(!listo || sending));
+      nextL.textContent = sending ? 'Enviando…' : step === 4 ? 'Enviar mensaje' : 'Siguiente';
+      if (!sending) note.textContent = !listo ? falta(step) : step === 4 ? 'Solo usamos tus datos para responderte.' : 'Podés volver a cualquier fase sin perder lo que escribiste.';
+      back.hidden = step === 1;
+      now.textContent = fases[step - 1] ?? '';
+      steps.forEach((b, k) => {
+        const n = k + 1;
+        b.dataset.state = n < step || step === 5 ? 'done' : n === step ? 'current' : 'todo';
+        b.disabled = !(n < step) || step === 5 || sending;
+        if (n === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      len.textContent = `${msg.value.length} / ${max}`;
+      if (step === 4) fill('[data-ct-sum]');
+    };
+
+    const go = (n: number) => {
+      const dir = n > step ? 'next' : 'prev';
+      step = n;
+      phases.forEach((p) => {
+        const on = Number(p.dataset.ctPhase) === n;
+        p.hidden = !on;
+        p.classList.remove('is-in');
+        if (on) { void p.offsetWidth; p.dataset.dir = dir; p.classList.add('is-in'); }
+      });
+      update();
+      phases[n - 1].querySelector<HTMLElement>('.ct-qt')?.focus();
+    };
+
+    /* El error del contacto aparece al salir del campo, no mientras se escribe. */
+    const checkDato = () => {
+      const bad = dato.value.trim() !== '' && !datoOk();
+      err.textContent = bad ? 'Revisá el email: parece incompleto, por ejemplo nombre@tunegocio.com.' : '';
+      if (bad) dato.setAttribute('aria-invalid', 'true'); else dato.removeAttribute('aria-invalid');
+    };
+
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name === 'servicios' && t.checked) {
+        form.querySelectorAll<HTMLInputElement>('input[name="servicios"]').forEach((i) => {
+          if (i !== t && (t.value === noSe || i.value === noSe)) i.checked = false;
+        });
+      }
+      update();
+    });
+    form.addEventListener('input', () => {
+      if (dato.getAttribute('aria-invalid') && datoOk()) checkDato();
+      update();
+    });
+    dato.addEventListener('blur', () => { checkDato(); update(); });
+
+    const send = async () => {
+      if ((form.elements.namedItem('_gotcha') as HTMLInputElement).value) return thanks();   // robot: no se envía
+      sending = true; update();
+      try {
+        if (endpoint) {
+          const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error(String(res.status));
+        } else if (import.meta.env.DEV) {
+          console.warn('contacto.endpoint está vacío (src/config/contacto.ts): el envío se simula.');
+          await new Promise((r) => setTimeout(r, 600));
+        } else {
+          throw new Error('Sin destino');
+        }
+        sending = false;
+        thanks();
+      } catch {
+        sending = false; update();
+        note.textContent = endpoint ? 'No pudimos enviarlo. Revisá tu conexión y probá de nuevo.' : 'Todavía no podemos recibir mensajes por acá.';
+      }
+    };
+
+    const thanks = () => {
+      fill('[data-ct-recap]');
+      $('[data-ct-name]').textContent = nombre.value.trim().split(/\s+/)[0] || 'de verdad';
+      step = 5;
+      update();
+      form.hidden = true;
+      done.hidden = false;
+      $('[data-ct-thanks]').focus();
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (sending) return;
+      if (!ok(step)) {
+        if (step === 4) {
+          checkDato();
+          (nombre.value.trim() ? dato : nombre).focus();
+        }
+        note.classList.remove('is-nudge'); void note.offsetWidth; note.classList.add('is-nudge');
+        return;
+      }
+      step < 4 ? go(step + 1) : send();
+    });
+    back.addEventListener('click', () => go(step - 1));
+    steps.forEach((b) => b.addEventListener('click', () => go(Number(b.dataset.ctGo))));
+    $('[data-ct-again]').addEventListener('click', () => {
+      form.reset();
+      err.textContent = '';
+      dato.removeAttribute('aria-invalid');
+      done.hidden = true;
+      form.hidden = false;
+      go(1);
+    });
+
+    root.classList.add('ct-live');
+    phases.forEach((p, k) => { p.hidden = k !== 0; });
+    update();
+  }
+</script>

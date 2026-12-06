@@ -1,5 +1,4 @@
 ---
-import { site } from '../config/site';
 const servicios = [
   { label: 'Para empezar', title: 'Rediseño de páginas web',
     text: 'Tomamos la web que ya tenés y la volvemos tan buena como tu negocio: clara, cálida y pensada para el celular.',
@@ -9,14 +8,17 @@ const servicios = [
     incluye: 'Auditoría · Recorrido del cliente · Estrategia' },
 ];
 ---
-<section class="what" id="que" aria-labelledby="que-t">
+<!-- Escena sin tramo fijo (src/scripts/scene.ts): cada bloque entra una vez al aparecer, para no
+     demorar el contacto. Orden: título → deck ("lo demuestre" al final) → filas (línea y después
+     texto) → "interactivos" → "Contanos qué hacés." → "Lo pensamos juntos." → botón. -->
+<section class="what" id="que" aria-labelledby="que-t" data-scene>
   <div class="g6 what-head">
-    <h2 class="what-h" id="que-t">Qué hacemos</h2>
-    <p class="deck">Para pymes que ya tienen algo bueno y quieren que su presencia digital <em>lo demuestre.</em></p>
+    <h2 class="what-h ln" id="que-t"><span class="ln-in" data-t>Qué hacemos</span></h2>
+    <p class="deck" data-t>Para pymes que ya tienen algo bueno y quieren que su presencia digital <em data-t>lo demuestre.</em></p>
   </div>
   <ul class="what-list" aria-label="Servicios">
-    {servicios.map((s) => (
-      <li class="g6 what-row">
+    {servicios.map((s, i) => (
+      <li class="g6 what-row rv-rule" data-t style={`--i: ${i}`}>
         <p class="label">{s.label}</p>
         <h3 class="what-title">{s.title}</h3>
         <div class="what-body">
@@ -25,18 +27,17 @@ const servicios = [
         </div>
       </li>
     ))}
-    <li class="g6 what-row is-next">
+    <li class="g6 what-row rv-rule is-next" data-t style={`--i: ${servicios.length}`}>
       <p class="label">Lo que viene</p>
-      <h3 class="what-title">Entornos digitales <span class="hl">interactivos</span></h3>
+      <h3 class="what-title">Entornos digitales <span class="hl" data-t>interactivos</span></h3>
       <div class="what-body">
         <p class="what-text">Experiencias para que tu cliente viva tu producto antes de comprarlo, no solo lo vea.</p>
       </div>
     </li>
   </ul>
   <div class="g6 what-close">
-    <p class="what-cta">Contanos qué hacés. <span class="deco">Lo pensamos juntos.</span></p>
-    <!-- CONFIRMAR: destino del botón. Por ahora es solo el botón; el flujo de contacto se diseña después. -->
-    <a class="btn" href={site.contacto || '#contacto'}>Escribinos
+    <p class="what-cta"><span class="cta-a" data-t>Contanos qué hacés.</span> <span class="deco" data-t>Lo pensamos juntos.</span></p>
+    <a class="btn" href="/escribinos" data-t>Escribinos
       <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
     </a>
   </div>

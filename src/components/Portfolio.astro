@@ -1,0 +1,127 @@
+---
+import { proyectos } from '../config/proyectos';
+import '../styles/portfolio.css';
+/* Íconos: flechas del set propio (public/icons/sprite.svg).
+   Portafolio: un proyecto por pantalla, flechas a los costados (diseño del lienzo "Buffete — Portafolio").
+   Escritorio: título en la grilla de 6 columnas, flechas en las columnas 1 y 6, imagen y detalles en las 2 a 5.
+   Sin JS se ven todos los proyectos uno debajo del otro y las flechas no aparecen. */
+const total = proyectos.length;
+---
+<section class="g6 pf" aria-roledescription="carrusel" aria-label="Portafolio" data-pf>
+  <h1 class="sr-only">Portafolio</h1>
+
+  <button class="pf-arrow pf-prev js-only" type="button" aria-label="Proyecto anterior" aria-controls="pf-slides" data-pf-prev>
+    <svg aria-hidden="true"><use href="/icons/sprite.svg#flecha-izquierda" /></svg>
+  </button>
+  <button class="pf-arrow pf-next js-only" type="button" aria-label="Proyecto siguiente" aria-controls="pf-slides" data-pf-next>
+    <svg aria-hidden="true"><use href="/icons/sprite.svg#flecha-derecha" /></svg>
+  </button>
+
+  <div class="pf-slides" id="pf-slides">
+    {proyectos.map((p, i) => (
+      <article class="pf-slide" id={p.id} aria-roledescription="diapositiva" aria-label={`${i + 1} de ${total}`} data-pf-slide>
+        <header class="pf-head">
+          <h2 class="pf-title"><span class="pf-ln">{p.nombre}</span></h2>
+          <p class="label pf-count">Proyecto {i + 1} de {total}</p>
+        </header>
+
+        <figure class="pf-media" style={`--tinte: ${p.tinte}`}>
+          {p.imagen
+            ? <img src={p.imagen} alt={p.alt ?? ''} width="2432" height="1216" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+            : <figcaption class="label pf-ph">Imagen del proyecto</figcaption>}
+        </figure>
+
+        <div class="pf-info">
+          <div class="pf-about">
+            <h3 class="pf-h">Detalles del proyecto</h3>
+            <p class="pf-text">{p.texto}</p>
+          </div>
+          <dl class="pf-meta">
+            <div><dt class="label">Rubro</dt><dd>{p.rubro}</dd></div>
+            <div><dt class="label">Experiencia</dt><dd>{p.experiencia}</dd></div>
+          </dl>
+          <div class="pf-end">
+            <dl class="pf-meta"><div><dt class="label">Resultado</dt><dd>{p.resultado}</dd></div></dl>
+            {p.caso && (
+              <a class="pf-cta" href={p.caso}>Ver el caso
+                <svg aria-hidden="true" width="24" height="24"><use href="/icons/sprite.svg#flecha-derecha" /></svg>
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-pf-live></p>
+</section>
+
+<script>
+  /* Carrusel: flechas, teclas ← → con el foco dentro, deslizar con el dedo y #id en la URL
+     para compartir un proyecto. Da la vuelta al llegar al final.
+     Animación (portfolio.css): al entrar a la página, el proyecto se arma una vez (pf-intro).
+     Al cambiar, el proyecto viejo queda debajo mientras el nuevo entra encima desde el lado
+     de la flecha (pf-leave / pf-enter + data-dir). Un clic durante la transición la termina al instante. */
+  const root = document.querySelector<HTMLElement>('[data-pf]');
+  if (root) {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-pf-slide]')];
+    const live = root.querySelector<HTMLElement>('[data-pf-live]')!;
+    const n = slides.length;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const DUR = 840;                       // la animación más larga de pf-enter (portfolio.css)
+    let i = Math.max(0, slides.findIndex((s) => '#' + s.id === location.hash));
+    let busy: { old: HTMLElement; neu: HTMLElement; t: number } | null = null;
+
+    const finish = () => {
+      if (!busy) return;
+      clearTimeout(busy.t);
+      busy.old.hidden = true;
+      busy.old.classList.remove('pf-leave');
+      busy.neu.classList.remove('pf-enter');
+      busy = null;
+    };
+
+    const show = (next: number, dir: 'next' | 'prev') => {
+      const from = i;
+      i = (next + n) % n;
+      if (i === from) return;
+      root.classList.remove('pf-intro');
+      finish();
+      const old = slides[from], neu = slides[i];
+      if (reduced.matches) {
+        old.hidden = true;
+        neu.hidden = false;
+      } else {
+        void root.offsetWidth;             // si neu se acaba de esconder, que la animación arranque de cero
+        root.dataset.dir = dir;
+        old.classList.add('pf-leave');
+        neu.classList.add('pf-enter');
+        neu.hidden = false;
+        busy = { old, neu, t: window.setTimeout(finish, DUR) };
+      }
+      history.replaceState(null, '', '#' + neu.id);
+      live.textContent = `Proyecto ${i + 1} de ${n}: ${neu.querySelector('.pf-title')?.textContent ?? ''}`;
+    };
+
+    slides.forEach((s, k) => { s.hidden = k !== i; });
+    root.classList.add('pf-live');
+    if (!reduced.matches) {
+      root.classList.add('pf-intro');
+      window.setTimeout(() => root.classList.remove('pf-intro'), 1200);
+    }
+    root.querySelector('[data-pf-prev]')!.addEventListener('click', () => show(i - 1, 'prev'));
+    root.querySelector('[data-pf-next]')!.addEventListener('click', () => show(i + 1, 'next'));
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(i - 1, 'prev'); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(i + 1, 'next'); }
+    });
+
+    /* Deslizar: 48 px horizontales y más horizontal que vertical, para no robarle el scroll a la página. */
+    let x0 = 0, y0 = 0;
+    root.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    root.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy)) dx < 0 ? show(i + 1, 'next') : show(i - 1, 'prev');
+    }, { passive: true });
+  }
+</script>

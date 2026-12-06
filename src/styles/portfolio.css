@@ -1,0 +1,162 @@
+/* =========================================================
+   Portafolio (/portafolio): un proyecto por pantalla
+   Lienzo de referencia a 1920: título 96 px en una banda de 192, imagen en las columnas 2 a 5,
+   32 px de aire, detalles en lima. Todo en múltiplos de 8.
+   ========================================================= */
+.pf { --t-project: clamp(2.5rem, 5vw, 6rem); row-gap: 0; }   /* 96 px a 1920 */
+
+/* Móvil: el proyecto arriba y las dos flechas abajo, cada una media pantalla (Fitts). */
+.pf-slides { grid-row: 1; }
+.pf-slide[hidden] { display: none; }
+.pf-slide + .pf-slide { margin-top: var(--s-3xl); }          /* sin JS: uno debajo del otro */
+.pf-live .pf-slide + .pf-slide { margin-top: 0; }
+/* Durante un cambio, el proyecto viejo y el nuevo ocupan la misma celda (en escritorio ya la comparten por la subgrilla). */
+@media (max-width: 1023.98px) {
+  .pf-live .pf-slides { display: grid; }
+  .pf-live .pf-slide { grid-area: 1 / 1; }   /* solo móvil: en escritorio pisaría las 6 columnas de la subgrilla */
+}
+.pf-enter { position: relative; z-index: 1; }
+
+.pf-head { display: flex; flex-direction: column; gap: var(--s-sm); padding: var(--s-xl) var(--edge) var(--s-lg); }
+.pf-title { font-weight: 600; font-size: var(--t-project); line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
+/* Máscara del título: el texto sube por dentro sin salirse de su línea. */
+.pf-title { overflow: clip; padding-block: .08em .14em; margin-block: -.08em -.14em; }
+.pf-ln { display: block; }
+.pf-count { color: var(--text-2); }
+
+.pf-media { position: relative; margin: 0; aspect-ratio: 4 / 3; background: var(--tinte, var(--surface)); overflow: hidden; }
+.pf-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pf-ph { position: absolute; left: var(--s-md); bottom: var(--s-md); color: var(--text); }
+
+.pf-info {
+  display: grid; gap: var(--s-lg); margin-top: var(--s-md); padding: var(--s-lg) var(--edge);
+  background: var(--lime); color: var(--on-lime);
+}
+.pf-about { display: flex; flex-direction: column; gap: var(--s-sm); }
+.pf-h { font-size: 2rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -.035em; }
+.pf-text { font-size: 1.125rem; line-height: 1.75rem; color: var(--ink-2); max-width: 48ch; }
+.pf-meta { display: flex; flex-direction: column; gap: var(--s-md); margin: 0; }
+.pf-meta dt { color: var(--ink-2); }
+.pf-meta dd { margin: 0; font-size: 1.25rem; line-height: 2rem; font-weight: 600; }
+.pf-end { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-md); }
+
+.pf-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-md);
+  min-height: var(--bar); padding: 0 var(--s-lg);
+  background: var(--bg); color: var(--lime); text-decoration: none;
+  font-size: .875rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  transition: background-color var(--d-hover) ease, color var(--d-hover) ease;
+}
+.pf-cta:focus-visible { outline-color: var(--on-lime); }
+@media (hover: hover) and (pointer: fine) {
+  .pf-cta:hover { background: var(--violet); color: var(--on-violet); }
+  .pf-cta:hover svg { transform: translateX(4px); }
+  /* La flecha se adelanta 8 px hacia donde va (afordancia de dirección). */
+  .pf-prev:hover svg { transform: translateX(-8px); }
+  .pf-next:hover svg { transform: translateX(8px); }
+}
+
+.pf-arrow {
+  grid-row: 2; display: flex; align-items: center; justify-content: center;
+  height: var(--s-3xl); margin-top: var(--s-md); padding: 0; border: 0;
+  background: var(--violet); color: var(--on-violet); cursor: pointer;
+  transition: background-color var(--d-hover) ease, transform var(--d-press) var(--ease-out-quart);
+}
+.g6 > .pf-prev { grid-column: 1 / 4; }
+.g6 > .pf-next { grid-column: 4 / 7; }
+.pf-arrow svg { width: var(--s-xl); height: var(--s-xl); }
+.pf-arrow:active { background: #4A16C4; }
+.pf-arrow svg, .pf-cta svg { transition: transform var(--d-hover) ease; }
+.pf-arrow:active svg { transform: scale(.92); }
+.pf-arrow:focus-visible { outline-color: var(--lime); outline-offset: -8px; }
+@media (hover: hover) and (pointer: fine) {
+  .pf-arrow:hover { background: #5A1FE6; }
+}
+
+@media (min-width: 600px) {
+  .pf-info { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
+  .pf-about { grid-column: 1 / -1; }
+}
+
+/* Escritorio: la grilla de 6 columnas del sitio, con subgrid para que el proyecto
+   y las flechas compartan columnas y filas. La pantalla entra entera en el alto de la ventana:
+   la imagen toma el alto que sobra y se recorta (object-fit). */
+@media (min-width: 1024px) {
+  .pf-slides, .pf-slide, .pf-head { display: grid; grid-template-columns: subgrid; column-gap: var(--gutter); }
+  .pf-slides, .pf-slide { grid-column: 1 / -1; }
+  .pf-slide[hidden] { display: none; }
+
+  .pf-head { grid-column: 1 / -1; align-items: center; padding: var(--s-2xl) var(--edge); }
+  .pf-title { grid-column: 1 / 6; }
+  .pf-count { grid-column: 6 / 7; justify-self: end; }
+
+  .pf-media, .pf-info { grid-column: 2 / 6; }
+  .pf-media { aspect-ratio: 2 / 1; }
+  .pf-ph { left: var(--s-xl); bottom: var(--s-xl); }
+
+  .pf-info {
+    grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter);
+    margin-top: var(--s-xl); padding: var(--s-xl);
+  }
+  .pf-about { grid-column: 1 / 3; gap: var(--s-md); }
+  .pf-h { font-size: var(--t-what); line-height: 1.15; }
+  .pf-text { font-size: clamp(1.125rem, 1.25vw, 1.5rem); line-height: 1.35; }
+  .pf-meta dd { font-size: clamp(1.25rem, 1.25vw, 1.5rem); line-height: 1.35; }
+
+  /* Con JS: un proyecto a la vez, ocupando la pantalla. */
+  .pf-live {
+    height: max(640px, calc(100svh - var(--header-h)));
+    grid-template-rows: auto minmax(240px, 1fr) auto;
+  }
+  .pf-live .pf-slides, .pf-live .pf-slide { grid-row: 1 / 4; grid-template-rows: subgrid; }
+  .pf-live .pf-media { aspect-ratio: auto; min-height: 0; }
+
+  /* Flechas: columnas 1 y 6, desde la imagen hasta el piso; blancos enormes al borde de la pantalla (Fitts). */
+  .pf-arrow { grid-row: 2 / 4; height: auto; margin-top: 0; }
+  .g6 > .pf-prev { grid-column: 1 / 2; }
+  .g6 > .pf-next { grid-column: 6 / 7; }
+  .pf-arrow svg { width: clamp(48px, 5vw, 96px); height: clamp(48px, 5vw, 96px); }
+}
+
+/* =========================================================
+   Animación (docs/storytelling-scroll.md): solo transform, opacity y clip-path;
+   entradas ease-out (expo en lo grande, quart en lo chico); 60 ms de escalonado.
+   Sin JS o con movimiento reducido no corre nada: el contenido está quieto y completo.
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  /* 1. Llegada a la página, una sola vez: el título sube, la imagen se descubre de abajo hacia arriba,
+        las flechas se levantan y el panel lima entra último. Lectura: qué es → cómo se ve → detalles. */
+  .pf-intro .pf-ln { animation: pf-ln-in 720ms var(--ease-out-expo) both; }
+  .pf-intro .pf-count { animation: pf-fade-in 400ms var(--ease-out-quart) 240ms both; }
+  .pf-intro .pf-media { animation: pf-wipe-up 840ms var(--ease-out-expo) 120ms both; }
+  .pf-intro .pf-media img { animation: pf-zoom 840ms var(--ease-out-expo) 120ms both; }
+  .pf-intro .pf-arrow { animation: pf-wipe-up 720ms var(--ease-out-expo) 160ms both; }
+  .pf-intro .pf-info { animation: pf-up 640ms var(--ease-out-quart) 280ms both; }
+
+  /* 2. Cambio de proyecto. Sale: el título viejo sube y se va, su contador se apaga. */
+  .pf-leave .pf-ln { animation: pf-ln-out 320ms var(--ease-out-quart) both; }
+  .pf-leave .pf-count, .pf-leave .pf-info > * { animation: pf-fade-out 200ms ease both; }
+
+  /* Entra: el título nuevo sube detrás del viejo; la imagen nueva barre desde el lado de la flecha
+     tapando a la vieja; los detalles llegan desde ese mismo lado, uno detrás del otro. */
+  .pf-enter .pf-ln { animation: pf-ln-in 640ms var(--ease-out-expo) 80ms both; }
+  .pf-enter .pf-count { animation: pf-fade-in 400ms var(--ease-out-quart) 160ms both; }
+  .pf-enter .pf-media { animation: pf-wipe-next 720ms var(--ease-out-expo) both; }
+  .pf-enter .pf-media img { animation: pf-zoom 840ms var(--ease-out-expo) both; }
+  .pf-enter .pf-info > * { animation: pf-from-next 560ms var(--ease-out-quart) 120ms both; }
+  .pf-enter .pf-info > :nth-child(2) { animation-delay: 180ms; }
+  .pf-enter .pf-info > :nth-child(3) { animation-delay: 240ms; }
+  [data-dir='prev'] .pf-enter .pf-media { animation-name: pf-wipe-prev; }
+  [data-dir='prev'] .pf-enter .pf-info > * { animation-name: pf-from-prev; }
+}
+@keyframes pf-ln-in { from { transform: translateY(110%); } }
+@keyframes pf-ln-out { 60% { opacity: 0; } to { transform: translateY(-110%); opacity: 0; } }   /* se apaga al subir: no asoman restos por arriba de la máscara */
+@keyframes pf-fade-in { from { opacity: 0; } }
+@keyframes pf-fade-out { to { opacity: 0; } }
+@keyframes pf-up { from { opacity: 0; transform: translateY(var(--s-xl)); } }
+@keyframes pf-wipe-up { from { clip-path: inset(100% 0 0 0); } }
+@keyframes pf-wipe-next { from { clip-path: inset(0 0 0 100%); } }
+@keyframes pf-wipe-prev { from { clip-path: inset(0 100% 0 0); } }
+@keyframes pf-zoom { from { transform: scale(1.06); } }
+@keyframes pf-from-next { from { opacity: 0; transform: translateX(var(--s-xl)); } }
+@keyframes pf-from-prev { from { opacity: 0; transform: translateX(calc(-1 * var(--s-xl))); } }

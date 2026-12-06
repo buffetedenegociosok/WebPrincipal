@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Portfolio from '../components/Portfolio.astro';
+import GridOverlay from '../components/GridOverlay.astro';
+import { site } from '../config/site';
+/* Recorrido: portada → Portafolio (botón del encabezado) → esta pantalla, un proyecto por vez. */
+---
+<Base
+  title={`Portafolio · ${site.nombre}`}
+  description={`Proyectos de ${site.nombre}: experiencias digitales para pymes de CABA, pensadas para vivirse desde el celular.`}
+>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <Header home={false} actual="/portafolio" />
+  <main id="contenido">
+    <Portfolio />
+  </main>
+  <GridOverlay />
+  <script>import '../scripts/grid';</script>
+</Base>

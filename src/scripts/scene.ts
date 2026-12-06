@@ -15,6 +15,12 @@ const motionOk = matchMedia('(prefers-reduced-motion: no-preference)');
 const easeOut = (x: number) => 1 - (1 - x) ** 3;
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
+/* Tope de velocidad de las animaciones de escena: px de recorrido por segundo (~1,2 pantallas).
+   Va de la mano con el tope de la ruedita (scroll-cap.ts). */
+export const MAX_PX_PER_S = 1100;
+/* Qué tan rápido persigue la animación al scroll (más alto = más pegada, más bajo = más suave). */
+const FOLLOW = 10;
+
 type Item = { el: HTMLElement; from: number; to: number; ease: (x: number) => number };
 
 function setupScene(scene: HTMLElement) {
@@ -29,18 +35,37 @@ function setupScene(scene: HTMLElement) {
   let raf = 0, visible = false;
   let io: IntersectionObserver | null = null;
 
-  /* ---- Modo pin: --t ligado al scroll ---- */
-  const update = () => {
-    raf = 0;
-    const r = scene.getBoundingClientRect();
-    const vh = innerHeight;
-    const p = clamp01((vh - r.top) / r.height);
+  /* ---- Modo pin: --t ligado al scroll, con tope de velocidad ----
+     El avance que se muestra (shown) persigue al avance real del scroll (goal) con un seguimiento
+     suave y nunca a más de MAX_PX_PER_S. Si el scroll salta o va muy rápido, la animación
+     no se acelera: se pone al día a su ritmo. */
+  let shown = -1, last = 0;
+  const paint = (p: number) => {
     for (const it of items) {
       const t = it.ease(clamp01((p - it.from) / (it.to - it.from)));
       it.el.style.setProperty('--t', t.toFixed(4));
     }
   };
-  const onScroll = () => { if (visible && !raf) raf = requestAnimationFrame(update); };
+  const update = (now: number) => {
+    raf = 0;
+    const r = scene.getBoundingClientRect();
+    const goal = clamp01((innerHeight - r.top) / r.height);
+    if (shown < 0) shown = goal;                        // al cargar, sin animar
+    const dt = Math.min(0.064, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    const diff = goal - shown;
+    const maxStep = (MAX_PX_PER_S * dt) / r.height;
+    let step = diff * (1 - Math.exp(-dt * FOLLOW));
+    step = Math.max(-maxStep, Math.min(maxStep, step));
+    shown = Math.abs(diff) < 0.0004 ? goal : shown + step;
+    paint(shown);
+    if (shown !== goal) raf = requestAnimationFrame(update);
+  };
+  const onScroll = () => {
+    if (!visible || raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(update);
+  };
   const seen = new IntersectionObserver(([en]) => { visible = en.isIntersecting; onScroll(); });
 
   /* ---- Modo reveal: entra una vez ---- */
@@ -74,7 +99,8 @@ function setupScene(scene: HTMLElement) {
     if (mode === 'pin') {
       seen.observe(scene);
       addEventListener('scroll', onScroll, { passive: true });
-      update();
+      shown = -1; last = performance.now();
+      update(last);
     } else {
       startReveal();
     }

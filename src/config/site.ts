@@ -7,14 +7,13 @@ export const site = {
     description:
       'Diseñamos una experiencia para que tu cliente viva tu producto o servicio desde el celular: catálogo con pago y envío, o reserva online con seña. Pymes de CABA.',
   },
-  /* Los tres botones del encabezado (modelo 1). */
+  /* Los tres botones del encabezado (modelo 1). Rutas absolutas: sirven desde cualquier página.
+     Portafolio y Escribinos tienen página propia. CONFIRMAR: Menú (todavía sin desplegable) sigue yendo a Cómo. */
   menu: [
-    { label: 'Por qué', href: '#porque' },
-    { label: 'Cómo', href: '#como' },
-    { label: 'Servicios', href: '#que' },
+    { label: 'Portafolio', href: '/portafolio' },
+    { label: 'Menú', href: '/#como' },
+    { label: 'Escribinos', href: '/escribinos' },
   ],
-  /* Canal de contacto (mailto: o WhatsApp). Vacío = el botón queda sin destino (#contacto) hasta diseñar el flujo. CONFIRMAR */
-  contacto: '',
   /* Texto que corre al pie del héroe (modelo 1). */
   cinta: 'Diseño una experiencia para que tu cliente la viva, no solo la vea',
 };

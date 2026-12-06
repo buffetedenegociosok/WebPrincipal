@@ -75,9 +75,20 @@ Además: **el menú marca dónde estás** (Por qué / Cómo / Servicios pasa a l
 - **Hero:** sin animación de entrada, decisión del usuario. Botones más suaves: el relleno sube desde abajo en el menú y en "Escribinos", la flecha avanza 4 px y los botones ceden al apretar (`scale(.97)`). Los hover sólo aplican con mouse.
 - **Porque:** escena con tramo fijo de 150svh en escritorio (≥1024 × 720); el usuario la pidió más lenta. La columna lima está de fondo desde el principio. Orden: columna Porque → "aliada" → Productos → Servicios, y en cada tarjeta la línea de 2 px y después "Cuando no pasa". En celular, tableta y pantallas bajas cada bloque entra una vez.
 - **Motor:** `src/scripts/scene.ts` + `data-t="desde,hasta"` + `--t` registrada en `base.css`. Sirve para las próximas escenas.
+- **Punto de control:** git, tag `punto-porque` (hero + Porque). Para volver: `git checkout punto-porque -- src`.
+- **Cómo:** escena con tramo fijo de 120svh. "Nos enfocamos en conocerte" sube → la franja violeta entra de derecha a izquierda (pedido del usuario) → las tres líneas suben con máscara → "a medida" se pinta en lima → pasos 01, 02 y 03 (primero la línea, después el texto).
+- **Qué hacemos:** sin tramo fijo, para no demorar el contacto. Título con máscara → deck ("lo demuestre" al final) → filas (línea y después texto; la línea de cierre con la última) → "interactivos" → "Contanos qué hacés." → "Lo pensamos juntos." → botón.
+- **Tope de velocidad** (pedido del usuario: con scroll brusco no se apreciaba): las animaciones de escena avanzan como mucho 1100 px de recorrido por segundo (`scene.ts`, `MAX_PX_PER_S`); dentro de las escenas fijas la ruedita y el trackpad tienen el mismo tope y una cola de media pantalla (`scroll-cap.ts`). Teclado, barra y tacto no se tocan. Esto reemplaza la regla "sin scroll-jacking" de la sección 4, sólo dentro de las escenas fijas.
 - Interludios con frase puente: propuestos, sin decidir.
 
 ## 6. Orden de ejecución
 
 0. Base: tokens de easing, `scripts/reveal.ts`, utilidades CSS (`.rv`, `.rv-line`, `.rv-rule`, `.rv-hl`), scroll-spy del menú.
 1. Hero → Porque · 2. Porque · 3. Porque → Cómo · 4. Cómo · 5. Cómo → Qué hacemos · 6. Qué hacemos + CTA · 7. Cierre.
+
+## Portafolio (/portafolio)
+
+- **Llegada (una vez):** el título sube por su máscara (720 ms, expo); la imagen se descubre de abajo hacia arriba con un leve zoom 1,06 → 1 (840 ms, +120 ms); las flechas se levantan (+160 ms); el panel lima entra último (640 ms, quart, +280 ms). Orden de lectura: qué es → cómo se ve → detalles.
+- **Cambio de proyecto, con dirección:** el viejo queda debajo; el título viejo sale hacia arriba (480 ms) mientras el nuevo sube (640 ms, +80 ms). La imagen nueva barre desde el lado de la flecha tocada (720 ms, expo) y los tres bloques de detalles llegan desde ese lado, escalonados 60 ms. Un clic durante la transición la termina al instante (no se encolan).
+- **Flechas:** con mouse, el ícono se adelanta 8 px hacia donde va; al apretar cede (`scale(.92)`).
+- Código: `src/styles/portfolio.css` (sección Animación) y el script de `src/components/Portfolio.astro`.
