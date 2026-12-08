@@ -20,7 +20,7 @@ Regla: **cada sección termina con una tensión y la siguiente arranca resolvié
 
 1. **El violeta que crece.** El violeta es el color de "nosotros". Ocupa 2 columnas en Porque, se expande a todo el ancho en Cómo y vuelve a ser un acento (resaltados) en Qué hacemos. El crecimiento se liga al scroll: el usuario ve que el mismo bloque "toma la palabra".
 2. **La línea de 2 px.** Ya es parte del sistema (título de Porque, pie de las tarjetas, pasos, filas de servicios). Cada una se dibuja de izquierda a derecha al entrar. Es el hilo literal que une capítulos (Gestalt: continuidad).
-3. **La palabra resaltada llega última.** En cada sección la frase entra primero y el resaltado (`.hl`, `em`) se pinta después. El ojo termina siempre en la idea clave: aliada → lo viva → a medida → interactivos → lo pensamos juntos (efecto Von Restorff, con un solo resaltado por pantalla).
+3. **La palabra resaltada llega última.** En cada sección la frase entra primero y el resaltado (`.hl`, `em`) se pinta después. El ojo termina siempre en la idea clave: aliada → a todos lados → a medida → interactivos → lo pensamos juntos (efecto Von Restorff, con un solo resaltado por pantalla).
 
 Además: **el menú marca dónde estás** (Por qué / Cómo / Servicios pasa a lima). Es el índice de la historia y da orientación sin agregar nada nuevo.
 
@@ -28,17 +28,17 @@ Además: **el menú marca dónde estás** (Por qué / Cómo / Servicios pasa a l
 
 ### Paso 1 — Hero → Porque
 - **Entrada del hero:** la cinta sube desde abajo con máscara (600 ms, ease-out-expo) al cargar. Sólo una vez.
-- **Conector:** al hacer scroll, la cinta se acelera levemente y baja su opacidad, mientras el bloque violeta de Porque sube como un telón (clip-path ligado al scroll). "La viva" de la cinta encuentra su eco en "lo viva" del pie de Porque.
+- **Conector:** al hacer scroll, la cinta se acelera levemente y baja su opacidad, mientras el bloque violeta de Porque sube como un telón (clip-path ligado al scroll).
 
 ### Paso 2 — Porque (creencia y problema)
 - "Porque" entra con máscara; la línea bajo el título se dibuja.
 - La creencia entra en 2–3 líneas escalonadas (70 ms); **"aliada"** recibe el fondo violeta al final (barrido scaleX desde la izquierda, 400 ms).
 - Tarjetas lima: Productos y luego Servicios (escalonadas 120 ms). Primero la promesa (texto serif); el `em` aparece último.
-- **"Cuando no pasa"** entra con retraso, después de la promesa: es el giro dramático. La línea del pie se dibuja antes de mostrar la pérdida.
+- **La línea del pie** de Productos y Servicios se dibuja después de la promesa (sin leyenda: "Cuando no pasa" se sacó a pedido del usuario).
 - La columna de puntos ya reacciona al mouse; no se toca.
 
 ### Paso 3 — Porque → Cómo
-- **Conector principal:** el violeta de Porque (columnas 1–2) se expande al ancho completo en la banda de Cómo, ligado al scroll. "Nos enfocamos en conocerte" llega como respuesta a "Cuando no pasa".
+- **Conector principal:** el violeta de Porque (columnas 1–2) se expande al ancho completo en la banda de Cómo, ligado al scroll. "Nos enfocamos en conocerte" llega después de Productos y Servicios.
 
 ### Paso 4 — Cómo (método)
 - "Cómo creamos / y diseñamos / a medida": tres líneas que suben con máscara; **"a medida"** se pinta en lima al final.
@@ -73,7 +73,7 @@ Además: **el menú marca dónde estás** (Por qué / Cómo / Servicios pasa a l
 ## 5. Hecho (2026-12-05)
 
 - **Hero:** sin animación de entrada, decisión del usuario. Botones más suaves: el relleno sube desde abajo en el menú y en "Escribinos", la flecha avanza 4 px y los botones ceden al apretar (`scale(.97)`). Los hover sólo aplican con mouse.
-- **Porque:** escena con tramo fijo de 150svh en escritorio (≥1024 × 720); el usuario la pidió más lenta. La columna lima está de fondo desde el principio. Orden: columna Porque → "aliada" → Productos → Servicios, y en cada tarjeta la línea de 2 px y después "Cuando no pasa". En celular, tableta y pantallas bajas cada bloque entra una vez.
+- **Porque:** escena con tramo fijo de 210svh en escritorio (≥1024 × 720); el usuario la pidió más lenta, y después que se quede un poco más. La columna lima está de fondo desde el principio. Orden: columna Porque → "aliada" → Productos → Servicios, y en cada tarjeta la línea de 2 px (sin leyenda), y al final suben las fotos. Todo termina en .84: el último tramo queda quieto, y la ruedita sigue con tope hasta que la escena sale entera, para que el paso a Cómo sea tranquilo. En celular, tableta y pantallas bajas cada bloque entra una vez.
 - **Motor:** `src/scripts/scene.ts` + `data-t="desde,hasta"` + `--t` registrada en `base.css`. Sirve para las próximas escenas.
 - **Punto de control:** git, tag `punto-porque` (hero + Porque). Para volver: `git checkout punto-porque -- src`.
 - **Cómo:** escena con tramo fijo de 120svh. "Nos enfocamos en conocerte" sube → la franja violeta entra de derecha a izquierda (pedido del usuario) → las tres líneas suben con máscara → "a medida" se pinta en lima → pasos 01, 02 y 03 (primero la línea, después el texto).

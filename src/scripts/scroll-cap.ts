@@ -12,12 +12,13 @@ const FOLLOW = 9;        // suavidad del arranque y el frenado
 
 let pending = 0, raf = 0, last = 0;
 
-/* ¿Hay una escena fija ocupando la mitad de la pantalla? */
+/* ¿Hay una escena fija en pantalla? Desde que llega a la mitad hasta que sale entera por arriba:
+   así el paso a la sección siguiente va al mismo ritmo y no da un envión al soltarse. */
 const inScene = () => {
   const mid = innerHeight / 2;
   for (const s of document.querySelectorAll<HTMLElement>('.is-pin')) {
     const r = s.getBoundingClientRect();
-    if (r.top < mid && r.bottom > mid) return true;
+    if (r.top < mid && r.bottom > 0) return true;
   }
   return false;
 };

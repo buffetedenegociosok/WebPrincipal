@@ -8,7 +8,7 @@
 Las pymes que hacen algo genuinamente bueno merecen tener a la tecnología como aliada para crecer.
 
 **Copy para el hero de tu web:**
-> "Tenés algo bueno. La tecnología tiene que trabajar para que el mundo lo viva — no solo que lo vea."
+> "¿Tenés algo bueno? La tecnología tiene que trabajar para que tus clientes lleven tu experiencia a todos lados."
 
 ---
 

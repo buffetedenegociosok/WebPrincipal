@@ -113,17 +113,16 @@
 .offer-top { display: flex; flex-direction: column; gap: var(--s-lg); }
 .offer-title { font-size: var(--t-offer); line-height: .92; font-weight: 600; letter-spacing: -.045em; }
 .offer-text { font-family: var(--f-deco); font-size: var(--t-offer-text); line-height: 1.2; max-width: 22ch; }
-.offer-foot { position: relative; display: flex; flex-direction: column; gap: var(--s-sm); padding-top: calc(var(--s-md) + 2px); color: var(--ink-2); }
-.offer-foot p:last-child { font-size: 1.5rem; line-height: 2rem; max-width: 30ch; }
+.offer-foot { position: relative; height: 2px; }
 /* Foto de la tarjeta (malteada / motel), ver PhotoFlip.astro. Celular y tableta: 256 px de ancho, la tarjeta crece con ella.
-   Escritorio (abajo): ocupa el espacio libre entre el texto y "Cuando no pasa", sin empujarlo, al 80 %. Centrada.
+   Escritorio (abajo): ocupa el espacio libre entre el texto y la línea del pie, sin empujarlo, al 80 %. Centrada.
    Al tocarla se da vuelta (--flip); con mouse se inclina hacia el cursor (--rx, --ry). Ambos los escribe src/scripts/photo.ts. */
 @property --flip { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .photo {
   display: block; width: min(100%, 256px); margin-inline: auto; padding: 0; border: 0; background: none;
   color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-/* Sube al final, después de "Cuando no pasa". translate (no transform): el transform es de la tarjeta de adentro. */
+/* Sube al final, después de la línea del pie. translate (no transform): el transform es de la tarjeta de adentro. */
 .photo[data-t] { opacity: var(--t); translate: 0 calc((1 - var(--t)) * var(--s-2xl)); }
 .photo-card {
   position: relative; display: block; width: 100%; aspect-ratio: var(--ar); transform-style: preserve-3d;
@@ -156,14 +155,10 @@
 /* ---------------------------------------------------------
    Escena Porque (src/scripts/scene.ts). --t va de 0 a 1 y vale 1 si no hay animación.
    --------------------------------------------------------- */
-/* Línea de 2 px del pie: se dibuja en la primera mitad de --t; "Cuando no pasa" aparece en la segunda. */
+/* Línea de 2 px del pie: se dibuja de izquierda a derecha con --t. */
 .offer-foot::before {
   content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--on-lime);
-  transform-origin: left; transform: scaleX(min(1, calc(var(--t) * 2)));
-}
-.offer-foot > * {
-  --u: clamp(0, calc(var(--t) * 2 - 1), 1);
-  opacity: var(--u); transform: translateY(calc((1 - var(--u)) * 8px));
+  transform-origin: left; transform: scaleX(var(--t));
 }
 /* Resaltado: el fondo se pinta de izquierda a derecha cuando la frase ya está. */
 .hl[data-t] { position: relative; isolation: isolate; background: none; }
@@ -173,7 +168,7 @@
 }
 
 /* Porque va lento: tramo fijo más largo y entradas más pausadas en modo reveal. */
-.why-scene { --pin-len: 150svh; --d-reveal: 960ms; }
+.why-scene { --pin-len: 210svh; --d-reveal: 960ms; }
 
 /* Modo pin: la columna Porque sube mientras la sección entra; después, ya fija,
    Productos y Servicios salen desde el borde de abajo de la columna lima. */

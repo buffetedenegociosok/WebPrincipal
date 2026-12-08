@@ -2,52 +2,47 @@
 import PhotoFlip from './PhotoFlip.astro';
 import malteada from '../assets/porque/malteada.png';
 import motel from '../assets/porque/motel.png';
-/* Fotos de las tarjetas: suben al final, después de "Cuando no pasa", y se dan vuelta al tocarlas (PhotoFlip). */
+/* Fotos de las tarjetas: suben al final, después de la línea, y se dan vuelta al tocarlas (PhotoFlip). */
 ---
 <!-- Escena de scroll (src/scripts/scene.ts). La columna lima ya está de fondo desde el principio.
      Orden: entra la columna Porque → se pinta "aliada" → suben Productos y Servicios → en cada
-     tarjeta se dibuja la línea y aparece "Cuando no pasa" → al final suben las fotos (malteada, motel), que se dan vuelta al tocarlas.
-     La tarjeta del mensaje sube de forma pareja hasta que termina el resaltado de "aliada" (.64).
-     data-t = "desde,hasta" en el avance de la escena (0 = asoma abajo, .4 = queda fija, 1 = se suelta; tramo fijo de 150svh). -->
+     tarjeta se dibuja la línea → al final suben las fotos (malteada, motel), que se dan vuelta al tocarlas.
+     La tarjeta del mensaje sube de forma pareja hasta que termina el resaltado de "aliada" (.6).
+     De .84 a 1 no se mueve nada: un respiro antes de soltar la sección y pasar a Cómo.
+     data-t = "desde,hasta" en el avance de la escena (0 = asoma abajo, .4 = queda fija, 1 = se suelta; tramo fijo de 210svh). -->
 <div class="scene why-scene" data-scene>
   <section class="g6 screen-why" id="porque" aria-labelledby="porque-t">
-    <div class="why" data-t=".08,.56">
-      <div class="why-card" data-t=".08,.64" data-ease="linear">
+    <div class="why" data-t=".08,.54">
+      <div class="why-card" data-t=".08,.6" data-ease="linear">
         <h2 class="why-title" id="porque-t">Porque</h2>
-        <p class="why-belief">las pymes que lograron un buen producto o servicio merecen tener a la tecnología como <span class="hl" data-t=".54,.64">aliada</span> para crecer.</p>
+        <p class="why-belief">las pymes que lograron un buen producto o servicio merecen tener a la tecnología como <span class="hl" data-t=".53,.6">aliada</span> para crecer.</p>
       </div>
       <div class="why-foot">
-        <p class="deck">Tenés algo bueno. La tecnología tiene que trabajar para que el mundo <em>lo viva</em>, no solo que lo vea.</p>
+        <p class="deck">¿Tenés algo bueno? La tecnología tiene que trabajar para que tus clientes lleven tu experiencia <em>a todos lados.</em></p>
         <p class="label">Lo que nos mueve</p>
       </div>
     </div>
     <div class="empty-col" aria-hidden="true"><canvas class="dots-canvas"></canvas></div>
     <div class="offer">
-      <article class="offer-card" aria-labelledby="productos-t" data-t=".62,.78">
+      <article class="offer-card" aria-labelledby="productos-t" data-t=".58,.69">
         <div class="offer-top">
           <h3 class="offer-title" id="productos-t">Productos</h3>
-          <p class="offer-text">Tu producto convence cuando alguien lo tiene en la mano. Creemos que en la pantalla <em>tiene que pasar lo mismo.</em></p>
+          <p class="offer-text">El diferencial de un producto es el valor que aporta: ahí está <em>la experiencia que se lleva cada cliente.</em></p>
         </div>
-        <PhotoFlip src={malteada} t=".9,.97"
+        <PhotoFlip src={malteada} t=".77,.82"
           alt="Una malteada con crema y una cereza sobre la barra de un diner, con un cartel de neón detrás."
           nota="Entendemos qué es lo que produce tu producto en los clientes." />
-        <div class="offer-foot" data-t=".74,.84">
-          <p class="label">Cuando no pasa</p>
-          <p>Se pierde la venta, o llega el cliente equivocado.</p>
-        </div>
+        <div class="offer-foot" data-t=".66,.73" aria-hidden="true"></div>
       </article>
-      <article class="offer-card" aria-labelledby="servicios-t" data-t=".7,.86">
+      <article class="offer-card" aria-labelledby="servicios-t" data-t=".64,.74">
         <div class="offer-top">
           <h3 class="offer-title" id="servicios-t">Servicios</h3>
-          <p class="offer-text">Tu servicio se nota en el trato. Creemos que tu cliente tiene que <em>sentirlo antes de escribirte.</em></p>
+          <p class="offer-text">Un huésped, un comensal, un paciente… todos vuelven si <em>la experiencia que tuvieron fue excelente.</em></p>
         </div>
-        <PhotoFlip src={motel} t=".93,1"
+        <PhotoFlip src={motel} t=".79,.84"
           alt="Un auto descapotable con la puerta abierta frente a un motel con palmeras y un cartel de neón."
           nota="Nos adentramos en el flujo de tu servicio y lo recreamos, así los clientes pueden conocerlo desde lejos." />
-        <div class="offer-foot" data-t=".82,.92">
-          <p class="label">Cuando no pasa</p>
-          <p>No podés cobrar lo que vale lo que hacés.</p>
-        </div>
+        <div class="offer-foot" data-t=".72,.79" aria-hidden="true"></div>
       </article>
     </div>
   </section>
