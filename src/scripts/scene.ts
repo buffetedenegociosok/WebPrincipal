@@ -2,7 +2,7 @@
    El script escribe en cada hijo --t (0 → 1) y el CSS lo usa para moverlo.
 
    Dos modos:
-   - "pin" (escritorio con alto suficiente, lo decide el CSS con --scene: pin):
+   - "pin" (escritorio con alto suficiente, lo decide el CSS con --scene: pin, y sólo si la sección entra entera):
      la sección queda fija mientras se scrollea y --t sigue al scroll, ida y vuelta.
      desde/hasta son el avance de la escena: 0 = la escena asoma abajo, 1 = termina el tramo fijo.
    - "reveal" (el resto): cada hijo entra una vez cuando aparece en pantalla, con transición.
@@ -85,8 +85,15 @@ function setupScene(scene: HTMLElement) {
     }
   };
 
+  /* El tramo fijo sólo sirve si la sección entra entera: si es más alta que la pantalla, lo de abajo
+     quedaría tapado mientras está fija. En ese caso va en modo reveal (clase no-pin, ver sections.css). */
+  const section = scene.querySelector<HTMLElement>(':scope > section');
   const apply = () => {
-    const next = getComputedStyle(scene).getPropertyValue('--scene').trim() === 'pin' ? 'pin' : 'reveal';
+    scene.classList.remove('no-pin');
+    const cssPin = getComputedStyle(scene).getPropertyValue('--scene').trim() === 'pin';
+    const fits = !section || section.getBoundingClientRect().height <= innerHeight + 1;
+    scene.classList.toggle('no-pin', cssPin && !fits);
+    const next = cssPin && fits ? 'pin' : 'reveal';
     if (next === mode) return;
     // Al cambiar de modo (por ejemplo, al achicar la ventana) se limpia todo.
     io?.disconnect(); io = null;

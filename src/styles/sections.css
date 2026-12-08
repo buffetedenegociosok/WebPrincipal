@@ -191,7 +191,7 @@
 .is-reveal .steps li { transition-duration: 800ms; transition-delay: calc(var(--i, 0) * 120ms); }
 
 /* ---------------------------------------------------------
-   Escena Qué hacemos: sólo entradas, sin tramo fijo (ver What.astro)
+   Escena Qué hacemos: tramo fijo corto, si la sección entra entera (ver What.astro)
    --------------------------------------------------------- */
 .what .deck[data-t] { opacity: var(--t); transform: translateY(calc((1 - var(--t)) * var(--s-md))); }
 .what .deck em[data-t] { opacity: var(--t); }
@@ -199,6 +199,10 @@
 /* El botón usa translate (no transform) para no pisar el scale(.97) al apretar. */
 .btn[data-t] { opacity: var(--t); translate: 0 calc((1 - var(--t)) * var(--s-md)); }
 
+  /* La sección no entra entera en la pantalla (lo mide scene.ts): sin tramo fijo, cada bloque entra una vez. */
+  html.js .scene.no-pin { --scene: reveal; }
+  html.js .scene.no-pin > section { position: static; }
+  html.js .scene.no-pin .scene-hold { display: none; }
 .is-reveal .what .deck[data-t] { transition-delay: 120ms; }
 .is-reveal .what .deck em[data-t] { transition-delay: 520ms; }
 .is-reveal .what-row { transition-duration: 900ms; transition-delay: calc(var(--i, 0) * 120ms); }
@@ -230,6 +234,7 @@
 /* =========================================================
    Qué hacemos (qué) — versión limpia: filas con líneas, sin tarjetas
    ========================================================= */
+.what-scene { --pin-len: 100svh; }
 .what { display: flex; flex-direction: column; padding: var(--s-3xl) var(--edge); }
 .what-head { row-gap: var(--s-lg); align-items: end; }
 .what-h { font-size: var(--t-why); line-height: .92; font-weight: 600; letter-spacing: -.045em; }
