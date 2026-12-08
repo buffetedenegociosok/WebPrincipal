@@ -1,0 +1,32 @@
+---
+/* Foto de papel que se da vuelta al tocarla (Productos y Servicios, en Why.astro).
+   Frente: la foto. Dorso: papel crema con el mismo borde rasgado (la foto se usa como máscara) y una nota.
+   Con mouse se inclina hacia el cursor; el clic, el toque o Enter/Espacio la dan vuelta (src/scripts/photo.ts).
+   Sin JS se ve la foto y no se da vuelta. */
+import type { ImageMetadata } from 'astro';
+import { Image, getImage } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;      // qué se ve en la foto
+  nota: string;     // lo que dice el dorso
+  t?: string;       // data-t de la escena (cuándo sube)
+}
+const { src, alt, nota, t } = Astro.props;
+
+const ancho = [320, 480, 640, 860];
+const sizes = '(min-width: 1024px) 18vw, 256px';
+// Máscara del dorso: la misma foto, chica (sólo importa el borde transparente).
+const mascara = await getImage({ src, width: 480, format: 'webp', quality: 50 });
+const ar = (src.width / src.height).toFixed(4);
+---
+<button class="photo" type="button" aria-pressed="false" data-photo data-t={t}
+  aria-label={`${alt} Dar vuelta la foto.`} data-front={`${alt} Dar vuelta la foto.`} data-back={`${nota} Volver a la foto.`}
+  style={`--ar: ${ar}; --mask: url("${mascara.src}");`}>
+  <span class="photo-card">
+    <Image class="photo-front" src={src} width={860} widths={ancho} sizes={sizes} format="webp" quality={70} alt="" />
+    <span class="photo-back" aria-hidden="true">
+      <span class="photo-paper"><span class="photo-note">{nota}</span></span>
+    </span>
+  </span>
+</button>

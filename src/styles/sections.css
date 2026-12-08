@@ -115,6 +115,42 @@
 .offer-text { font-family: var(--f-deco); font-size: var(--t-offer-text); line-height: 1.2; max-width: 22ch; }
 .offer-foot { position: relative; display: flex; flex-direction: column; gap: var(--s-sm); padding-top: calc(var(--s-md) + 2px); color: var(--ink-2); }
 .offer-foot p:last-child { font-size: 1.5rem; line-height: 2rem; max-width: 30ch; }
+/* Foto de la tarjeta (malteada / motel), ver PhotoFlip.astro. Celular y tableta: 256 px de ancho, la tarjeta crece con ella.
+   Escritorio (abajo): ocupa el espacio libre entre el texto y "Cuando no pasa", sin empujarlo, al 80 %. Centrada.
+   Al tocarla se da vuelta (--flip); con mouse se inclina hacia el cursor (--rx, --ry). Ambos los escribe src/scripts/photo.ts. */
+@property --flip { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.photo {
+  display: block; width: min(100%, 256px); margin-inline: auto; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+/* Sube al final, después de "Cuando no pasa". translate (no transform): el transform es de la tarjeta de adentro. */
+.photo[data-t] { opacity: var(--t); translate: 0 calc((1 - var(--t)) * var(--s-2xl)); }
+.photo-card {
+  position: relative; display: block; width: 100%; aspect-ratio: var(--ar); transform-style: preserve-3d;
+  /* El giro va último (a la derecha): así la inclinación sigue al cursor también del lado del dorso. */
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotateY(var(--flip));
+  transition: --flip 720ms var(--ease-out-quart);
+}
+.photo[aria-pressed='true'] .photo-card { --flip: 180deg; }
+.photo-front, .photo-back { position: absolute; inset: 0; backface-visibility: hidden; }
+.photo-front { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-back { transform: rotateY(180deg); container-type: size; }   /* la nota se mide contra el dorso (cqi) */
+/* Dorso: papel crema recortado con la misma foto (su borde rasgado transparente). */
+.photo-paper {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 14%;
+  background: #F1ECE2; color: var(--on-lime);
+  mask: var(--mask) center / 100% 100% no-repeat; -webkit-mask: var(--mask) center / 100% 100% no-repeat;
+}
+/* La letra sigue el tamaño de la foto: 22 px en las grandes, hasta 14 px en las chicas (escritorio bajo). */
+.photo-note { font-family: var(--f-deco); font-style: italic; font-size: clamp(.875rem, 8.5cqi, 1.375rem); line-height: 1.28; text-align: center; text-wrap: balance; }
+.photo:focus-visible { outline: none; }
+.photo:focus-visible .photo-card { outline: 3px solid var(--on-lime); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .photo-card { transition: none; } }
+/* Con mouse: la sombra sigue el borde rasgado y crece con la inclinación. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .photo-card { will-change: transform; }
+  .photo-front, .photo-back { filter: drop-shadow(var(--sx, 0px) var(--sy, 8px) 16px rgb(0 0 0 / calc(var(--sa, 0) * .28))); }
+}
 .empty-col { display: none; }
 
 /* ---------------------------------------------------------
@@ -153,6 +189,7 @@
 .is-reveal .offer-card { transform: translateY(calc((1 - var(--t)) * var(--s-2xl))); opacity: var(--t); }
 .is-reveal .offer-card + .offer-card { transition-delay: 120ms; }
 .is-reveal .offer-foot[data-t] { transition-duration: 800ms; transition-delay: 160ms; }
+.is-reveal .photo[data-t] { transition-duration: 800ms; transition-delay: 360ms; }
 .is-reveal .hl[data-t] { transition-delay: 320ms; }
 .is-reveal .why-card { transform: translateY(calc((1 - var(--t)) * var(--s-xl))); }
 
@@ -162,6 +199,10 @@
   html.js .scene { --scene: pin; }
   html.js .scene > section { position: sticky; top: 0; }
   html.js .scene-hold { display: block; height: var(--pin-len); }
+  /* La sección no entra entera en la pantalla (lo mide scene.ts): sin tramo fijo, cada bloque entra una vez. */
+  html.js .scene.no-pin { --scene: reveal; }
+  html.js .scene.no-pin > section { position: static; }
+  html.js .scene.no-pin .scene-hold { display: none; }
 }
 
 /* ---------------------------------------------------------
@@ -193,16 +234,13 @@
 /* ---------------------------------------------------------
    Escena Qué hacemos: tramo fijo corto, si la sección entra entera (ver What.astro)
    --------------------------------------------------------- */
+.what-scene { --pin-len: 100svh; }
 .what .deck[data-t] { opacity: var(--t); transform: translateY(calc((1 - var(--t)) * var(--s-md))); }
 .what .deck em[data-t] { opacity: var(--t); }
 .what-cta [data-t] { display: inline-block; opacity: var(--t); transform: translateY(calc((1 - var(--t)) * var(--s-md))); }
 /* El botón usa translate (no transform) para no pisar el scale(.97) al apretar. */
 .btn[data-t] { opacity: var(--t); translate: 0 calc((1 - var(--t)) * var(--s-md)); }
 
-  /* La sección no entra entera en la pantalla (lo mide scene.ts): sin tramo fijo, cada bloque entra una vez. */
-  html.js .scene.no-pin { --scene: reveal; }
-  html.js .scene.no-pin > section { position: static; }
-  html.js .scene.no-pin .scene-hold { display: none; }
 .is-reveal .what .deck[data-t] { transition-delay: 120ms; }
 .is-reveal .what .deck em[data-t] { transition-delay: 520ms; }
 .is-reveal .what-row { transition-duration: 900ms; transition-delay: calc(var(--i, 0) * 120ms); }
@@ -234,7 +272,6 @@
 /* =========================================================
    Qué hacemos (qué) — versión limpia: filas con líneas, sin tarjetas
    ========================================================= */
-.what-scene { --pin-len: 100svh; }
 .what { display: flex; flex-direction: column; padding: var(--s-3xl) var(--edge); }
 .what-head { row-gap: var(--s-lg); align-items: end; }
 .what-h { font-size: var(--t-why); line-height: .92; font-weight: 600; letter-spacing: -.045em; }
@@ -392,6 +429,10 @@
   .empty-col.dots-live { background-image: none; }
   .dots-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .offer { grid-column: 4 / 7; }                             /* lima de arriba a abajo, sin separación */
+  .offer-card { gap: var(--s-lg); }
+  /* La foto ocupa el espacio libre (contenedor de tamaño) y se ajusta a lo que entra, al 80 %. */
+  .photo { flex: 1 1 0; min-height: 0; width: 100%; container-type: size; display: grid; place-items: center; }
+  .photo-card { width: calc(min(100cqw, 100cqh * var(--ar)) * .8); }
 
   /* Sin relleno lateral para que la grilla coincida con la de la página;
      la sangría va solo en los textos que tocan los bordes. */
